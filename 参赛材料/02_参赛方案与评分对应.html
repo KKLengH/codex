@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>docviz 参赛方案与评分对应 · 2026 智享杯</title>
+<style>
+:root{
+  --ink:#1a1a1a; --ink2:#4a4a4a; --ink3:#8a8580; --line:#e5e2dc;
+  --paper:#faf9f6; --paper2:#f2efe9; --accent:#a8442a; --accent2:#8a6a1f;
+  --green:#3a6b52; --warn:#b0543a;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:52px 32px 110px;background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.78;font-size:15px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto}
+.kicker{font-size:11.5px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase;margin-bottom:14px}
+h1{font-family:Georgia,"Songti SC",serif;font-size:34px;line-height:1.35;margin:0 0 10px;font-weight:600}
+.sub{color:var(--ink3);font-size:13.5px;margin-bottom:4px}
+.rule{height:1px;background:var(--line);margin:30px 0 34px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:21px;margin:52px 0 8px;padding-top:24px;
+  border-top:1px solid var(--line);font-weight:600}
+h2:first-of-type{border-top:0;padding-top:0;margin-top:38px}
+h3{font-size:15.5px;margin:26px 0 6px;color:var(--ink)}
+h4{font-size:14px;margin:18px 0 4px;color:var(--ink2)}
+p{margin:9px 0}
+.note{font-size:12.5px;color:var(--ink3);margin:6px 0 14px}
+b,strong{font-weight:600}
+
+.verdict{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);
+  padding:18px 22px;margin:22px 0 8px;border-radius:2px}
+.verdict .t{font-size:11.5px;letter-spacing:.14em;color:var(--accent);margin-bottom:8px}
+.verdict p{margin:6px 0;font-size:14.5px}
+
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);margin:18px 0 8px}
+.cards .c{background:var(--paper);padding:14px 16px}
+.cards .l{font-size:11.5px;color:var(--ink3);letter-spacing:.06em}
+.cards .v{font-family:Georgia,serif;font-size:24px;margin-top:3px;line-height:1.2}
+.cards .v span{font-size:12px;color:var(--ink3);margin-left:3px;font-family:inherit}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:14px 0 6px}
+th{text-align:left;font-weight:500;color:var(--ink3);font-size:11.5px;letter-spacing:.05em;
+  padding:9px 10px;border-bottom:1px solid var(--ink3)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+td.n{text-align:right;font-family:Georgia,serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+tr.hl td{background:#fff}
+.sc{font-family:Georgia,serif;font-size:15px;color:var(--ink)}
+.sc.low{color:var(--warn)}
+.sc.mid{color:var(--accent2)}
+.sc.ok{color:var(--green)}
+
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:2px;letter-spacing:.03em;
+  vertical-align:middle;white-space:nowrap}
+.t-p0{background:rgba(168,68,42,.13);color:var(--accent)}
+.t-p1{background:rgba(176,138,44,.16);color:var(--accent2)}
+.t-p2{background:var(--paper2);color:var(--ink3)}
+.t-have{background:rgba(58,107,82,.12);color:var(--green)}
+
+ul,ol{margin:8px 0 8px;padding-left:22px}
+li{margin:5px 0}
+.tight li{margin:2px 0}
+
+.q{background:var(--paper2);border-radius:2px;padding:14px 18px;margin:14px 0}
+.q .lab{font-size:11.5px;color:var(--ink3);letter-spacing:.1em;margin-bottom:5px}
+.q .txt{font-size:15px;color:var(--ink)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.box{border:1px solid var(--line);padding:16px 18px;background:#fff}
+.box .h{font-size:13px;color:var(--accent);letter-spacing:.06em;margin-bottom:6px}
+
+code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:var(--paper2);
+  padding:1px 5px;border-radius:2px;color:var(--ink)}
+pre{background:#fff;border:1px solid var(--line);padding:12px 14px;overflow-x:auto;
+  font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.7;color:var(--ink2)}
+
+.foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3)}
+@media print{
+  body{padding:0;background:#fff;font-size:11.5pt}
+  h2{page-break-after:avoid} table{page-break-inside:avoid}
+  .cards{page-break-inside:avoid}
+}
+@media(max-width:760px){
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .grid2{grid-template-columns:1fr}
+  h1{font-size:26px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="kicker">2026 智享杯 · 参赛方案</div>
+<h1>docviz 参赛定位、评分对应与缺口清单</h1>
+<div class="sub">依据《2026年"智享杯"全国大学生经济管理类实验案例分析大赛评分标准》与《提交操作说明》整理</div>
+<div class="sub">整理日期 2026-10-30　·　项目路径 D:\workbuddy-数据可视化</div>
+
+<div class="rule"></div>
+
+<div class="verdict">
+  <div class="t">先说最要紧的一件事</div>
+  <p><b>这个比赛评的是"案例分析"，不是"软件作品"。</b>评分表 100 分全部落在选题、实验设计、案例分析、解决方案四块，<b>没有一项是给工具本身打分的</b>。</p>
+  <p>所以参赛形态必须是：<b>用 docviz 作为实验方法，做一份具体的经管案例分析</b>。工具是"实验仪器"，案例才是"论文"。</p>
+  <p>现在项目里有一台很好的仪器，但还没有那篇论文。<b>这是唯一的、也是最大的缺口。</b></p>
+</div>
+
+<h2>一、当前项目的真实水平</h2>
+
+<p>先给结论：<b>作为分析工具，它已经过了能用的线；作为参赛案例，它还没开始。</b></p>
+
+<div class="cards">
+  <div class="c"><div class="l">可分析记录</div><div class="v">6,845<span>条</span></div></div>
+  <div class="c"><div class="l">分析模块</div><div class="v">20<span>个</span></div></div>
+  <div class="c"><div class="l">自动化测试</div><div class="v">24<span>套</span></div></div>
+  <div class="c"><div class="l">输入格式</div><div class="v">7<span>种</span></div></div>
+</div>
+<p class="note">6,845 = 2023 年国家社科基金年度项目 3,578 条 + 2025 年教育部人文社科项目 3,267 条，均为公开名单、可复核。</p>
+
+<h3>1.1 它已经具备的能力</h3>
+<table>
+<thead><tr><th style="width:22%">能力</th><th>具体内容</th><th style="width:14%">实测证据</th></tr></thead>
+<tbody>
+<tr><td><b>多格式解析</b></td><td>PDF（旋转页、跨页续表、合并单元格、扫描件 OCR）、Word、Excel（多行表头/百分比）、CSV（UTF-8/GBK/Big5 自动识别）、Markdown</td><td>扫描件 3 页：<br>0 事实 → 31 事实</td></tr>
+<tr><td><b>数值可溯源</b></td><td>每个数值必须落在原文对应段落；模型输出若含原文没有的数字，整条结论作废</td><td>留出集忠实性<br>精确率 <b>1.00</b></td></tr>
+<tr><td><b>主体归位</b></td><td>判断"这个数字说的是谁"，模型只做选择题，答案须过本地校验</td><td>留出集 0.78 → <b>0.94</b><br>8 份无一退化</td></tr>
+<tr><td><b>结论驱动出图</b></td><td>候选视角按显著性/样本量筛选，再过九类伪图表闸门，不达标不出图</td><td>年报 13 图 → <b>4 图</b></td></tr>
+<tr><td><b>名单专项分析</b></td><td>机构排名（附属单位合并）、地域格局、研究对象地域、热点词、学科 lift、政策空白、分类别画像</td><td>地域覆盖<br>95.9% → <b>100%</b></td></tr>
+<tr><td><b>合并与跨年对比</b></td><td>按列签名分组合并（列结构不同不硬并）；跨年一律按每千项归一</td><td>6 份合并<br><b>3,267</b> 条 / 2 组</td></tr>
+<tr><td><b>证据分级</b></td><td>T1 字面数值 / T2 可计数 / T3 序数编码 / T4 模糊量词 / T5 禁止</td><td>图表类型与措辞<br>受分级约束</td></tr>
+</tbody>
+</table>
+
+<h3>1.2 它现在还不是什么</h3>
+<ul>
+<li><b>不是一个"案例"</b>——没有锁定一个具体的分析对象、一个明确的经管问题、一个结论。</li>
+<li><b>没有经管理论框架</b>——报告是数据驱动的描述统计，没挂任何理论。评分表这一项 10 分。</li>
+<li><b>没有解决方案</b>——只回答了"是什么样"，没回答"该怎么办"。评分表这一项 10 分。</li>
+<li><b>报告体裁不对</b>——现在是"文档分析报告"，不是"案例分析报告"。前者讲"这份文档有什么"，后者讲"这个现象为什么、怎么办"。</li>
+</ul>
+
+<h2>二、与评分标准的逐项对应</h2>
+
+<p class="note">下表左列是评分表原文观测点，中列是"用现有项目能做到什么"，右列是我对得分的判断（<span class="tag t-p2">主观估计</span>，非官方口径）与必须补的东西。</p>
+
+<table>
+<thead><tr>
+<th style="width:15%">观测点</th><th style="width:5%">分值</th>
+<th style="width:40%">现有项目的支撑</th><th style="width:8%">现状</th><th style="width:8%">补齐后</th><th style="width:24%">还差什么</th>
+</tr></thead>
+<tbody>
+
+<tr class="hl">
+<td><b>案例选题</b><br><span class="note">现实意义、热点难点</span></td>
+<td class="n">10</td>
+<td>科研资源配置是标准经管议题：财政性经费有限，如何在机构/区域/学科间分配，直接决定知识生产结构。数据全部公开可获取（国社科、教育部每年发布），具备实证条件。<b>选题本身站得住。</b></td>
+<td class="sc mid">6</td><td class="sc ok">9</td>
+<td>需要在报告开头用 3–5 句话把"为什么现在做这个"讲透（如"破五唯"后资源配置逻辑变化、专项基金快速扩张）。</td>
+</tr>
+
+<tr class="hl">
+<td><b>问题界定</b><br><span class="note">清晰、不空泛、有深度</span></td>
+<td class="n">10</td>
+<td>可以界定得非常清楚，见第三节的三个子问题（集中度 / 匹配度 / 特色分化）。每个都能用现有功能直接回答，且都有可分析的范围与深度。</td>
+<td class="sc low">5</td><td class="sc ok">9</td>
+<td><b>现在还没界定。</b>必须把"分析一份名单"升级成"回答一个经管问题"，并给出可检验的子问题。</td>
+</tr>
+
+<tr>
+<td><b>实验方法适配性</b><br><span class="note">仿真/沙盘/控制实验等</span></td>
+<td class="n">5</td>
+<td>本项目的方法不是仿真、沙盘或控制实验，而是<b>可复现的观测性数据实验</b>：对全样本公开数据做结构化抽取 + 描述统计 + 分布检验。需要在材料里主动说明"为什么这类问题适合用观测数据而非仿真"（资源配置的结果已经发生，仿真是重构而非观察）。</td>
+<td class="sc mid">3</td><td class="sc ok">4</td>
+<td>写一段"方法适配性论证"，主动说明边界（不做因果推断），反而加分——评委最反感的是把相关性说成因果。</td>
+</tr>
+
+<tr>
+<td><b>实验设计科学性</b><br><span class="note">识别控制变量、场景真实、参数有据</span></td>
+<td class="n">10</td>
+<td>这一项是项目的<b>强项，但需要翻译</b>。现有实现里已经有一整套"控制"逻辑：<br>· <b>口径控制</b>——同一指标只允许一份实现（曾因两套口径漂移导致分数假跌）<br>· <b>样本控制</b>——小样本不出构成图（&lt;5 条不画）<br>· <b>混杂控制</b>——学科×类别交叉后再比较，避免"某学科多"其实是"某类别多"<br>· <b>噪声控制</b>——九类伪图表闸门<br>· <b>场景真实</b>——全部用真实公开名单，非构造数据</td>
+<td class="sc mid">6</td><td class="sc ok">8</td>
+<td>把这四条"控制"改写成评分表能听懂的语言（自变量/因变量/控制变量/稳健性检验），单独成节。</td>
+</tr>
+
+<tr>
+<td><b>数据质量与处理</b></td>
+<td class="n">5</td>
+<td><b>极强项。</b>三层校验：提取层结构校验（空单元格必须保留、列错位修复）、事实层数值溯源（每个数字必须在原文出现）、结论层证据分级。<br>另有一次"先修尺子再改系统"的返工：发现评估器本身有三类测量误差（容差地板、同值多事实首匹配、纯包含匹配），修正后规则方法真实水平从 0.32 修正到 <b>0.67</b>。<b>这个细节在比赛里非常值钱</b>——它证明作者知道"指标本身也可能是错的"。</td>
+<td class="sc mid">4</td><td class="sc ok">5</td>
+<td>基本不用补。把"评估器返工"这件事写进案例正文的"数据质量"一节即可。</td>
+</tr>
+
+<tr>
+<td><b>实验可重复性</b></td>
+<td class="n">10</td>
+<td><b>最强项。</b>一条命令复现：<code>python cli.py report 名单.pdf</code>；参数、阈值、模型版本、prompt 版本全部落盘；缓存键含模型名与 prompt 版本（避免换模型后静默命中旧答案）；24 套自动化测试含对照组；同一口径两套实现互相校验（命令行与网页接口同批文件结果完全一致：3,267 条 / 2 组）。</td>
+<td class="sc ok">8</td><td class="sc ok">10</td>
+<td>需要补一份<b>《复现说明》</b>：环境、命令、参数表、预期输出。这是评委实际会看的东西。</td>
+</tr>
+
+<tr class="hl">
+<td><b>经管理论与知识运用</b></td>
+<td class="n">10</td>
+<td><b>目前是 0。</b>项目里没有任何理论框架，报告是纯描述统计。<br>但指标本身是能挂上理论的（见第三节），只是还没挂。</td>
+<td class="sc low">0</td><td class="sc ok">8</td>
+<td><b>必须新增一节理论框架</b>，把 5 个理论与 5 个指标一一对应。这是本次参赛最关键的一次补写。</td>
+</tr>
+
+<tr>
+<td><b>分析方法与工具</b><br><span class="note">定量/定性、环环相扣</span></td>
+<td class="n">10</td>
+<td>现有统计：频次与占比、集中度（CR-k / HHI）、lift（学科特色度）、交叉列联与卡方、变异系数、按千项归一化对比。定性部分：政策文本方向抽取与四级判断（空白/薄弱/有布局/已饱和）。<br>分析链条：抽取 → 归位 → 筛选 → 出图 → 结论，每一环都有校验。</td>
+<td class="sc mid">7</td><td class="sc ok">9</td>
+<td>补一段"为什么用 lift 而不是词频"的方法说明（词频高不代表学科特色，lift 才是），这类方法自觉很讨喜。</td>
+</tr>
+
+<tr>
+<td><b>分析过程</b><br><span class="note">透过数据看规律与因果</span></td>
+<td class="n">10</td>
+<td>能发现真规律，已有实例：<br>· 「新质生产力」在 2023 国社科仅 1 项，在 2024 教育部达 <b>122 项</b>——政策概念的扩散速度可被量化<br>· 政策空白识别：算法治理 <b>0</b> 项、战略新疆域 <b>0</b> 项、低空经济 <b>1</b> 项<br>· 学科 lift：外国文学的「英国」是全体的 58.5 倍，学科指纹清晰</td>
+<td class="sc low">5</td><td class="sc mid">7</td>
+<td><b>机制解释不足。</b>项目明确声明"不做因果推断"，这在学术上是对的，但评分要"因果关系"。<b>正确做法</b>：用"相关性格局 + 机制假说 + 可检验推论"三段式，既诚实又不失分。</td>
+</tr>
+
+<tr>
+<td><b>案例分析报告</b></td>
+<td class="n">5</td>
+<td>报告结构完整（8 节）、图文并茂、每张图配一句结论、明细可搜索、可导出 HTML。</td>
+<td class="sc mid">3</td><td class="sc ok">5</td>
+<td>需要按<b>案例报告体裁</b>重排（背景 → 问题 → 方法 → 结果 → 讨论 → 方案），现在还是"分析工具输出"的顺序。</td>
+</tr>
+
+<tr class="hl">
+<td><b>解决方案可行性</b></td>
+<td class="n">10</td>
+<td><b>目前是 0。</b>报告只回答"格局是什么"，没回答"该怎么办"。</td>
+<td class="sc low">0</td><td class="sc ok">8</td>
+<td><b>必须新增解决方案章节</b>，三层（方向/机构/区域）对策 + 可量化预期效果 + 用 2024→2025 真实数据做回溯验证。</td>
+</tr>
+
+<tr>
+<td><b>解决方案创新性</b></td>
+<td class="n">5</td>
+<td>可提的独特点：<b>用"政策空白"作为资源配置依据</b>——不是按学科强弱分配，而是按"政策重点 × 立项缺口"定位，这是可操作的差异化思路。</td>
+<td class="sc low">2</td><td class="sc ok">4</td>
+<td>需要与常规做法对比（如"按历史绩效分配""按学科评估等级分配"），说清差异在哪。</td>
+</tr>
+
+<tr style="border-top:2px solid var(--ink3)">
+<td><b>合计</b></td><td class="n"><b>100</b></td>
+<td>—</td>
+<td class="sc low"><b>≈49</b></td><td class="sc ok"><b>≈86</b></td>
+<td>差距几乎全在"案例层"，不在"工具层"</td>
+</tr>
+</tbody>
+</table>
+
+<p class="note">分数是我按评分要点逐条对表估的，用于判断优先级，不代表评委口径。49 分的构成：工具相关项（数据质量、可重复性、方法工具）已经拿到 19/25，案例相关项（理论、方案、问题界定、报告体裁）几乎全空。</p>
+
+<h2>三、建议的参赛方案</h2>
+
+<p>下面这套方案是<b>用现有功能就能做完</b>的，不需要再开发新能力。它把"工具"变成"案例"。</p>
+
+<h3>3.1 案例标题</h3>
+<div class="q">
+  <div class="lab">建议主标题</div>
+  <div class="txt"><b>科研资源的空间与学科配置格局——基于 6,845 条国家级立项名单的可复现分析</b></div>
+</div>
+
+<h3>3.2 核心问题（对应"问题界定"10 分）</h3>
+<div class="q">
+  <div class="lab">核心问题</div>
+  <div class="txt">国家级科研项目立项资源，在机构、区域、学科三个维度上的集中程度如何？现行政策重点方向与实际立项布局之间，是否存在结构性错配？</div>
+</div>
+
+<p>拆成三个可检验的子问题，每个都能用现有功能直接回答：</p>
+<table>
+<thead><tr><th style="width:6%">编号</th><th style="width:26%">子问题</th><th style="width:34%">用什么指标回答</th><th style="width:34%">现有功能</th></tr></thead>
+<tbody>
+<tr><td class="n">Q1</td><td><b>集中度</b>：资源有多集中？</td><td>机构 CR10 / HHI；区域 CR5；学科 CR5；与均匀分布的比较</td><td><span class="tag t-have">已有</span> 学校排名、地域格局、学科结构</td></tr>
+<tr><td class="n">Q2</td><td><b>匹配度</b>：政策重点落地了吗？</td><td>16 个政策方向在名单中的命中数；空白/薄弱/有布局/已饱和四级判断</td><td><span class="tag t-have">已有</span> 政策空白模块</td></tr>
+<tr><td class="n">Q3</td><td><b>分化度</b>：学科是同质竞争还是错位？</td><td>各学科 lift ≥1.5 的特色用词；学科间用词重叠度</td><td><span class="tag t-have">已有</span> 学科 lift 模块</td></tr>
+</tbody>
+</table>
+
+<h3>3.3 理论框架（对应"经管理论运用"10 分）</h3>
+
+<p class="note">这一节是现在完全空白、也最容易补的。原则：<b>每个理论必须挂到一个具体指标上</b>，不能只写名字。</p>
+
+<table>
+<thead><tr><th style="width:26%">理论</th><th style="width:36%">用它解释什么</th><th style="width:38%">对应指标（现成可算）</th></tr></thead>
+<tbody>
+<tr><td><b>资源依赖理论</b><br><span class="note">Pfeffer &amp; Salancik</span></td><td>科研机构高度依赖财政性科研资源，依赖结构决定其申报行为与学科布局</td><td>机构立项集中度 CR10；头部机构学科覆盖广度</td></tr>
+<tr><td><b>累积优势 / 马太效应</b><br><span class="note">Merton</span></td><td>已获资助者更易再获资助，形成"强者恒强"的资源配置惯性</td><td>连续年度同一机构的立项数变化；机构排名的位次稳定性</td></tr>
+<tr><td><b>学科生态位</b><br><span class="note">Ecological niche</span></td><td>学科通过差异化用词占据不同研究位，位重叠度高意味着同质竞争</td><td>学科 lift（特色用词）；学科间高频词重叠率</td></tr>
+<tr><td><b>政策注意力与议程设置</b><br><span class="note">Jones &amp; Baumgartner</span></td><td>政策注意力在方向上不均衡分配，立项布局是对注意力的响应，但存在时滞</td><td>政策方向命中数；「新质生产力」2023→2024 的扩散曲线</td></tr>
+<tr><td><b>区域创新系统</b><br><span class="note">Cooke</span></td><td>科研资源嵌入区域创新生态，区域禀赋决定立项能力</td><td>地域格局；学校所在地 vs 研究对象地域的错位</td></tr>
+</tbody>
+</table>
+
+<div class="box" style="margin-top:16px">
+  <div class="h">一个已经有结果、可以直接写进案例的发现</div>
+  <p style="margin:6px 0">「新质生产力」2023 年 9 月提出。2023 年国社科名单中命中 <b>1 项</b>；2024 年教育部名单中命中 <b>122 项</b>，成为当年最大热点。</p>
+  <p style="margin:6px 0;color:var(--ink2)">这条数据同时支撑两个论点：① 政策概念向科研议题的扩散<b>可被量化</b>；② 扩散存在<b>明显时滞</b>（提出当年几乎为零，次年在另一类项目中爆发）。这正是"政策注意力"理论要解释的现象，而且是我们自己算出来的，不是引用别人的。</p>
+</div>
+
+<h3>3.4 解决方案（对应"解决方案可行性"10 分）</h3>
+
+<p>针对 Q1–Q3 的结果，提出三层配置优化建议。关键是要有<b>可量化的预期效果</b>和<b>可验证的路径</b>。</p>
+
+<table>
+<thead><tr><th style="width:14%">层次</th><th style="width:40%">对策</th><th style="width:46%">可量化预期效果 / 验证方式</th></tr></thead>
+<tbody>
+<tr><td><b>方向层</b></td><td>对"政策热、立项少"的方向设专项引导：算法治理（0 项）、战略新疆域（0 项）、低空经济（1 项）</td><td>若每个空白方向设 10 项专项，政策-立项匹配度可从 X% 提升至 Y%（X/Y 用现有 16 方向命中表直接算出）</td></tr>
+<tr><td><b>机构层</b></td><td>对 CR10 过高的学科设"非头部机构专项"或强制联合申报机制</td><td>目标：将该学科 CR10 从当前值降至 Z% 以下；用下一年的名单直接检验</td></tr>
+<tr><td><b>区域层</b></td><td>对"研究对象密集但立项偏少"的省份设区域专项（现有"西部和边疆地区项目"可作参照）</td><td>对比该专项设立前后，相关省份立项占比变化——<b>用 2024 vs 2025 的真实数据做回溯验证</b></td></tr>
+</tbody>
+</table>
+
+<div class="box" style="margin-top:16px">
+  <div class="h">为什么这个方案"可行"而不只是"有想法"</div>
+  <p style="margin:6px 0">因为<b>验证手段已经现成</b>：工具具备跨年对比功能，且一律按每千项归一（避免总量差异造成的假性涨跌）。方案提出后，用下一年的公开名单跑一遍就能看到效果——这是一个<b>闭环的、可被证伪的</b>政策建议，不是空谈。</p>
+</div>
+
+<h3>3.5 数据与方法</h3>
+<div class="grid2">
+  <div class="box">
+    <div class="h">数据来源（全部公开）</div>
+    <ul class="tight">
+      <li>2023 年国家社科基金年度项目立项名单：<b>3,578 条</b> / 631 个单位</li>
+      <li>2025 年教育部人文社科项目（6 份合并）：<b>3,267 条</b> / 747 个单位</li>
+      <li>2024 年教育部人文社科项目：用于跨年对比与方案回溯验证</li>
+      <li>中央政策文本：用于抽取 16 个政策方向</li>
+    </ul>
+  </div>
+  <div class="box">
+    <div class="h">方法链条</div>
+    <ul class="tight">
+      <li>文档解析 → 结构化记录集（含跨页续表、旋转页、扫描件）</li>
+      <li>字段归位 → 机构/学科/区域/类别四维</li>
+      <li>描述统计 → 集中度、占比、交叉列联、变异系数</li>
+      <li>特色度 → lift（学科比例 ÷ 全体比例）</li>
+      <li>政策匹配 → 16 方向命中 + 四级判断</li>
+      <li>跨年对比 → 按每千项归一</li>
+    </ul>
+  </div>
+</div>
+
+<h2>四、技术亮点（写进案例正文"方法创新"部分）</h2>
+
+<p>这六条是项目真正的技术资产。每条都配了实测证据，可以直接引用。</p>
+
+<h3>亮点 1｜把"让模型生成"改成"让模型选择"</h3>
+<p>大模型在数据任务上最大的风险是编造。本项目不让它写结论，只让它在<b>给定候选集合</b>里做选择题，并通过三道本地校验：① 答案必须在候选集合内；② 必须落在合法取值域（如 34 个省级行政区）；③ 必须与规则交叉验证一致（校名含已知城市时省份必须相符）。</p>
+<p><b>实测</b>：留出集 8 份文档，数值忠实性精确率始终为 <b>1.00</b>——模型从未编造过任何一个数字。这把"用不用大模型"从风险问题变成了纯收益问题。</p>
+
+<h3>亮点 2｜证据分级：按"能不能被重算"给结论定级</h3>
+<p>常见做法是判断"有没有数字"，本项目改为判断"这个数能不能被人用同一套规则重算出来"：</p>
+<table>
+<thead><tr><th style="width:16%">等级</th><th style="width:26%">含义</th><th>允许做什么</th></tr></thead>
+<tbody>
+<tr><td><b>T1</b></td><td>字面数值</td><td>任何统计与图表</td></tr>
+<tr><td><b>T2</b></td><td>可计数</td><td>频次类图表</td></tr>
+<tr><td><b>T3</b></td><td>序数编码</td><td><b>只比方向强弱，不可作差求和</b>（带 derived 徽章，显著性 ×0.85）</td></tr>
+<tr><td><b>T4</b></td><td>模糊量词</td><td><b>只看区间重叠</b>，不给点值</td></tr>
+<tr><td><b>T5</b></td><td>无依据</td><td><b>禁止输出</b></td></tr>
+</tbody>
+</table>
+<p>分级直接约束图表类型与措辞，避免把"显著提升"这类模糊表述当成数据结论。</p>
+
+<h3>亮点 3｜伪图表闸门：从"能画什么"转向"该不该画"</h3>
+<p>自动图表工具的通病是"有数据就画图"。本项目建立了九类伪图表判据，不达标宁可不出图：</p>
+<ul class="tight">
+<li>函数依赖的两列不交叉作图（如"单价 = 金额 ÷ 数量"）</li>
+<li>共享值域的两列不交叉作图</li>
+<li>度量型指标用均值不用求和</li>
+<li>单值维度不出图；小样本不撑构成图</li>
+<li><b>名册不是时间序列</b>（主体与时期两条轴都近乎逐行唯一时，按时期聚合是横截面）</li>
+<li>系统自切的等分桶不能当观测轴</li>
+<li>值域退化不出图</li>
+</ul>
+<p><b>实测</b>：一份 186 页年报的图表数从 13 张降到 4 张，被删掉的全是无实质含义的图。判据是"结论是否同义反复"，不是"图好不好看"。</p>
+
+<h3>亮点 4｜会自己长大的标注表</h3>
+<p>名单里没有"省份"列，只能从校名推。规则能覆盖约 87%，剩下的是"西南政法大学""石河子大学"这类——规则判不出，但都是真实高校。做法：让模型标注，但只允许从 34 个省级行政区里选，选完过本地交叉校验，合格结果写回本地文件。<b>同一所学校只问一次模型。</b></p>
+<p><b>实测</b>：首次运行 206 条，处理新名单后自动增长到 276 条，地域覆盖率从 95.9% 提升到 <b>100%</b>。表是人可以看、可以改的纯文本文件。</p>
+
+<h3>亮点 5｜"先修尺子再改系统"</h3>
+<p>这是项目里最有说服力的一段工程记录。优化过程中总分掉了，但查下来<b>错的不在系统，在评估器</b>：</p>
+<ul class="tight">
+<li><b>容差地板</b>：<code>max(0.5, |b|×0.01)</code> 让任何小数都能和 0.5 撞上</li>
+<li><b>同值多事实首匹配</b>：每个标准答案各自扫行取第一个匹配，没有一对一分配</li>
+<li><b>纯包含匹配</b>：只差一个"的"就判不同</li>
+</ul>
+<p>修正后，规则方法的真实水平从 0.32 修正到 <b>0.67</b>。如果没做这次返工，后续所有优化都会朝着错误的方向走。</p>
+
+<h3>亮点 6｜口径单一实现</h3>
+<p>同一个指标绝不写两份实现——单位表、千分位解析、表头判据都只允许一处定义，改一处全链路生效。项目为此专门定了一条纪律：<b>改了抽取口径，必须同步检查评估口径</b>。命令行与网页接口跑同一批文件，结果必须完全一致（实测均为 3,267 条 / 2 组）。</p>
+
+<h2>五、参赛呈现还缺什么</h2>
+
+<p>按"不补就交不了"到"补了更好看"排序。</p>
+
+<table>
+<thead><tr><th style="width:8%">优先级</th><th style="width:22%">缺什么</th><th style="width:44%">具体要做什么</th><th style="width:26%">为什么必须</th></tr></thead>
+<tbody>
+
+<tr><td><span class="tag t-p0">P0</span></td>
+<td><b>锁定案例对象与核心问题</b></td>
+<td>确定用哪两份/三份名单，写出核心问题与三个子问题（第三节已给草稿）</td>
+<td>没有这个，整份材料不成立。评分 20 分全在这里。</td></tr>
+
+<tr><td><span class="tag t-p0">P0</span></td>
+<td><b>理论框架一节</b></td>
+<td>5 个理论 × 5 个指标的对应表（第三节已给），并说明每个理论用来解释什么</td>
+<td>评分 10 分，现在 0 分。这是投入产出比最高的一次补写。</td></tr>
+
+<tr><td><span class="tag t-p0">P0</span></td>
+<td><b>解决方案一章</b></td>
+<td>三层对策 + 可量化预期 + 回溯验证设计（第三节已给框架）</td>
+<td>评分 10 分，现在 0 分。</td></tr>
+
+<tr><td><span class="tag t-p0">P0</span></td>
+<td><b>案例报告体裁重写</b></td>
+<td>按"背景 → 问题 → 方法 → 结果 → 讨论 → 方案"重排。现有报告是工具输出顺序（合并了哪些文件 → 核心结论 → 排名 → …），不是案例叙述顺序</td>
+<td>评分 5 分，且直接影响评委第一印象。</td></tr>
+
+<tr><td><span class="tag t-p1">P1</span></td>
+<td><b>实验设计专节</b></td>
+<td>写清：实验单元、自变量、因变量、四条控制（口径/样本/混杂/噪声）、参数取值依据</td>
+<td>评分 10 分（科学性）。现在这些逻辑都在代码里，没写成文字，评委看不见。</td></tr>
+
+<tr><td><span class="tag t-p1">P1</span></td>
+<td><b>《复现说明》</b></td>
+<td>环境、安装、命令、参数表、预期输出、耗时。最好附一份参数落盘样例</td>
+<td>评分 10 分（可重复性）。这是唯一能拿满分的项，别浪费。</td></tr>
+
+<tr><td><span class="tag t-p1">P1</span></td>
+<td><b>机制假说（不是因果断言）</b></td>
+<td>对每个主要发现写"相关性格局 → 可能机制 → 可检验推论"三段。明确声明不做因果推断，并说明原因</td>
+<td>评分 10 分（分析过程）。硬说因果会被追问，完全不提又丢分，三段式是唯一稳妥解。</td></tr>
+
+<tr><td><span class="tag t-p2">P2</span></td>
+<td><b>与人工分析的对照</b></td>
+<td>抽 100 条记录，人工统计一遍，与本项目结果逐条比对，报一致率</td>
+<td>强化"实验"属性。评委喜欢看到对照，这是最便宜的说服力。</td></tr>
+
+<tr><td><span class="tag t-p2">P2</span></td>
+<td><b>演示材料</b></td>
+<td>3–5 张关键界面截图 + 一段 60 秒录屏（上传 → 出报告 → 点开图表看明细）</td>
+<td>工具的说服力靠看，不靠说。但没有也不致命。</td></tr>
+
+<tr><td><span class="tag t-p2">P2</span></td>
+<td><b>案例声明与授权书</b></td>
+<td>平台可下载模板；<b>授权书需全体作者签字</b></td>
+<td>流程性材料，缺了提交不了。提前准备。</td></tr>
+
+</tbody>
+</table>
+
+<h2>六、还有两件事要提醒</h2>
+
+<h3>6.1 提交路径（按《操作说明》）</h3>
+<ol class="tight">
+<li>注册账号（用户名需为<b>英文</b>；已在"中国经管实验教学案例平台"注册过可直接登录）</li>
+<li>等平台管理员审核并授予上传权限（有问题联系古老师 18998491520）</li>
+<li>点右上角「案例提交」，<b>选择所在省份对应的区域赛</b>，点「参赛」</li>
+<li>在<b>案例研发平台</b>创建/编辑案例（不是在提交页直接写）</li>
+<li>上传「案例声明」「案例授权书」两个文件（<b>授权书需全体作者签字</b>）</li>
+<li>点提交</li>
+</ol>
+<p class="note">注意：案例内容要先在"案例研发平台"里编辑好，再回到大赛平台选中上传。这一步容易卡住。</p>
+
+<h3>6.2 三个不要</h3>
+<ul>
+<li><b>不要把工具当作品交。</b>评委要评的是案例，工具只是方法。材料里工具占比不宜超过 1/3。</li>
+<li><b>不要声称因果。</b>本项目做的是观测性数据分析，明确写出边界反而显得专业。</li>
+<li><b>不要用"AI 自动分析"当卖点。</b>这个比赛看重的是分析深度与可复现性，"全自动"在这里不是加分项，甚至可能引起"是不是模型在编"的怀疑。正确说法是"模型只做候选判断，数值与统计全部本地可复算"。</li>
+</ul>
+
+<h2>七、建议的推进顺序</h2>
+
+<table>
+<thead><tr><th style="width:8%">步骤</th><th style="width:30%">做什么</th><th style="width:34%">产出</th><th style="width:28%">说明</th></tr></thead>
+<tbody>
+<tr><td class="n">1</td><td>确定案例对象与核心问题</td><td>问题界定一页纸</td><td>先定这个，后面都围绕它写</td></tr>
+<tr><td class="n">2</td><td>补齐理论框架与解决方案两节</td><td>两份草稿（各 1500 字）</td><td>纯写作，不需要改代码</td></tr>
+<tr><td class="n">3</td><td>用现有工具跑出全部实证结果</td><td>数据表 + 图</td><td>已有能力，直接跑</td></tr>
+<tr><td class="n">4</td><td>按案例体裁重写报告</td><td>案例正文（8000–12000 字）</td><td>在现有报告基础上重组</td></tr>
+<tr><td class="n">5</td><td>写《复现说明》+ 参数表</td><td>附录</td><td>拿满可重复性 10 分</td></tr>
+<tr><td class="n">6</td><td>准备声明、授权书、签字</td><td>流程材料</td><td>需全体作者，提前约</td></tr>
+</tbody>
+</table>
+
+<div class="foot">
+docviz · 2026 智享杯参赛方案　·　本文件由项目实测数据整理，所有数字可在 <code>outputs/</code> 与 <code>tests/eval/</code> 中复核
+</div>
+
+</div>
+</body>
+</html>

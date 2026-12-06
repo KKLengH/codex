@@ -1,0 +1,7 @@
+DOCVIZ Mac distribution
+version: 0.1.0
+packaged_at: 20261106
+features: real report workbench (/demo?token=|/demo?report=), demo search fix, structured docx fixture
+default_bind: 127.0.0.1:8770
+default_llm: disabled (config.example.json only; real config.json excluded)
+mac_runtime_verified: false

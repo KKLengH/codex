@@ -1,0 +1,20 @@
+# Generated reports and local runtime
+outputs/
+uploads/
+
+# Local config. This file can hold an API key.
+# Only config.example.json belongs in the repository.
+config.json
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local assistant state and model caches
+.workbuddy-ai/
+.llm_extract_cache.json

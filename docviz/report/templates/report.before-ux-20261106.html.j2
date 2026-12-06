@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="{{ 'dark' if ropts.theme == 'dark' else 'light' }}" data-report-theme="{{ ropts.theme }}" data-density="{{ ropts.density }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ result.doc.title }} · 文档可视化分析报告</title>
+<style>
+:root{
+  --paper:#F7F4EE; --paper-2:#FFFFFF; --paper-3:#F2EEE6;
+  --ink:#161C22; --ink-2:#5C6672; --ink-3:#8B9099;
+  --line:#E3DDD1; --line-soft:#EFEAE0;
+  --accent:#B0402F; --accent-2:#1F6F63; --accent-3:#C08A2E; --accent-4:#3B5A80;
+  --serif:"Songti SC","STSong","Source Han Serif SC","Noto Serif CJK SC","SimSun",Georgia,serif;
+  --sans:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono","SFMono-Regular",Consolas,"Courier New",monospace;
+}
+html[data-theme="dark"]{
+  --paper:#15181C; --paper-2:#1C2126; --paper-3:#20262C;
+  --ink:#E7E2D9; --ink-2:#AAB0B8; --ink-3:#7C838C;
+  --line:#2C3239; --line-soft:#232930;
+  --accent:#E0745C; --accent-2:#4FBFA6; --accent-3:#E0AE55; --accent-4:#7FA8D6;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.7;-webkit-font-smoothing:antialiased}
+.paper{max-width:1180px;margin:0 auto;padding:36px 28px 90px}
+a{color:inherit}
+
+/* ---------- 报头 ---------- */
+.masthead{margin-bottom:8px}
+.kicker{font-size:11px;letter-spacing:.22em;color:var(--accent);font-weight:500}
+.masthead h1{font-family:var(--serif);font-size:clamp(26px,4vw,40px);font-weight:600;line-height:1.25;margin:14px 0 12px;letter-spacing:-.01em}
+.metaline{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12.5px;color:var(--ink-2)}
+.metaline .sep{width:3px;height:3px;border-radius:50%;background:var(--line);display:inline-block}
+.metaline .tag{border:1px solid var(--line);padding:1px 8px;border-radius:2px;color:var(--ink-2)}
+.bigrule{height:3px;background:var(--ink);margin:20px 0 0}
+.thinrule{height:1px;background:var(--line);margin:0 0 18px}
+.lede{margin:16px 0 0;font-size:15px;line-height:1.85;color:var(--ink);max-width:76ch}
+.lede .src{color:var(--ink-3);font-size:12px;display:block;margin-top:6px}
+
+/* ---------- 工具条 ---------- */
+.toolbar{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+  padding:10px 0;margin:18px 0 0;background:var(--paper);border-bottom:1px solid var(--line)}
+.tb-left{display:flex;gap:6px;flex-wrap:wrap}
+.tb-nav{display:flex;gap:2px;flex-wrap:wrap;font-size:12px;color:var(--ink-3)}
+.tb-nav a{padding:2px 7px;text-decoration:none;border:1px solid transparent;border-radius:2px}
+.tb-nav a:hover{color:var(--accent);border-color:var(--accent)}
+button.btn{font-family:var(--sans);font-size:12.5px;color:var(--ink-2);background:var(--paper-2);border:1px solid var(--line);
+  border-radius:2px;padding:5px 12px;cursor:pointer;transition:.15s}
+button.btn:hover{color:var(--accent);border-color:var(--accent)}
+
+/* ---------- 指标卡 ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:26px}
+.card{background:var(--paper-2);padding:18px 16px 16px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--bar,var(--accent))}
+.card .label{font-size:11.5px;color:var(--ink-3);letter-spacing:.08em}
+.card .value{font-family:var(--serif);font-size:29px;line-height:1.2;margin-top:9px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.card .value .unit{font-family:var(--sans);font-size:12.5px;color:var(--ink-2);margin-left:3px}
+.card .sub{font-size:11.5px;color:var(--ink-3);margin-top:7px;line-height:1.5}
+
+/* ---------- 模块 ---------- */
+.module{margin-top:54px;padding-top:26px;border-top:1px solid var(--line)}
+.mhead{display:flex;gap:14px;align-items:flex-start;margin-bottom:20px}
+.mnum{font-family:var(--serif);font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:2px;
+  padding:3px 7px;line-height:1;margin-top:5px;letter-spacing:.05em;white-space:nowrap}
+.mhead h2{font-family:var(--serif);font-size:22px;font-weight:600;margin:0;line-height:1.4}
+.insight{font-size:13px;color:var(--ink-2);margin:6px 0 0;max-width:78ch}
+.chart{width:100%;height:380px;background:var(--paper-2);border:1px solid var(--line);padding:6px}
+.chart.tall{height:460px}
+.chart.short{height:300px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.panel{border:1px solid var(--line);background:var(--paper-2);padding:16px 18px}
+.panel h3{font-size:13px;font-weight:500;margin:0 0 12px;color:var(--ink-2);letter-spacing:.04em}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12.5px;color:var(--ink-2);background:var(--paper-2)}
+.chip b{font-weight:500;color:var(--ink)}
+.chip.a{border-color:var(--accent);color:var(--accent)}
+.chip.b{border-color:var(--accent-2);color:var(--accent-2)}
+.chip.c{border-color:var(--accent-3);color:var(--accent-3)}
+.chip.d{border-color:var(--accent-4);color:var(--accent-4)}
+.note{font-size:12.5px;color:var(--ink-3);padding:10px 0 0}
+/* 覆盖度告警：读不懂的文档必须在最显眼处说出来，而不是让用户从"图里没内容"自己发现 */
+.cov{margin:16px 0 0;padding:14px 16px;border-radius:10px;border:1px solid;font-size:13px;line-height:1.75}
+.cov-poor{border-color:#c0392b;background:rgba(192,57,43,.07)}
+.cov-fair{border-color:#b8860b;background:rgba(184,134,11,.07)}
+.cov-h{font-weight:500;margin-bottom:6px}
+.cov-poor .cov-h{color:#c0392b}
+.cov-fair .cov-h{color:#b8860b}
+.cov-list{margin:6px 0 0;padding-left:18px;color:var(--ink-2)}
+.cov-a{margin-top:8px;color:var(--ink-2)}
+.cov-m{margin-top:8px;font-size:12px;color:var(--ink-3)}
+/* 关键要素卡片：条款式文档的主要输出形态，不是图 */
+.kv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:14px 0 6px}
+.kv{padding:11px 13px;border:1px solid var(--line);border-radius:8px;background:var(--paper-2)}
+.kv-k{font-size:12px;color:var(--ink-3);margin-bottom:5px}
+.kv-v{font-size:14px;color:var(--ink);font-weight:500;line-height:1.5;word-break:break-word}
+/* 模板类文档的填空位：值是 `＿＿＿＿元` 这种，不能假装它是实际内容 */
+.kv-pending{color:var(--ink-3);font-weight:400}
+.kv-tag{margin-left:6px;font-size:11px;padding:1px 5px;border-radius:4px;background:var(--paper-3,var(--line));color:var(--ink-3)}
+.empty{border:1px dashed var(--line);padding:18px;font-size:13px;color:var(--ink-3);background:var(--paper-2)}
+
+/* ---------- 名单专项分析（学校排名 / 地域 / 热点词 / 分学科关键词） ---------- */
+.sub-h{font-family:var(--serif);font-size:16px;font-weight:600;color:var(--ink);margin:0 0 4px}
+.concl{margin:4px 0 30px;border-left:2px solid var(--accent);padding-left:18px}
+.concl-item{padding:9px 0;border-bottom:1px dashed var(--line)}
+.concl-item:last-child{border-bottom:none}
+.concl-t{font-size:11.5px;color:var(--accent);letter-spacing:.06em;margin-bottom:3px}
+.concl-x{font-size:13.5px;color:var(--ink);line-height:1.75}
+.concl-e{font-size:11px;color:var(--ink-3);margin-top:4px;line-height:1.5}
+.narr{background:var(--paper-2);border:1px solid var(--line);border-radius:2px;padding:16px 20px;margin:10px 0 26px}
+.narr-item{margin-bottom:14px}
+.narr-item:last-child{margin-bottom:0}
+.narr-t{font-size:11.5px;color:var(--accent);letter-spacing:.06em;margin-bottom:5px}
+.narr-x{font-size:13.5px;color:var(--ink);line-height:1.85}
+.lv{font-size:11px;padding:1px 6px;border-radius:2px;white-space:nowrap}
+.lv-空白{background:rgba(168,68,42,.12);color:var(--accent)}
+.lv-薄弱{background:rgba(176,138,44,.14);color:#8a6a1f}
+.lv-有布局{background:rgba(58,107,82,.10);color:#3a6b52}
+.lv-已饱和{background:var(--line);color:var(--ink-3)}
+.rk{margin-top:6px}
+.rk-row{display:grid;grid-template-columns:150px 1fr 62px;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.rk-row:last-child{border-bottom:none}
+.rk-name{font-size:12.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-bar{height:15px;background:var(--accent);opacity:.82;border-radius:1px;min-width:2px}
+.rk-val{font-family:var(--serif);font-size:12.5px;color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}
+.rk-tag{display:block;font-size:10.5px;color:var(--ink-3);letter-spacing:.02em;margin-top:1px}
+.sig{line-height:1.85}
+.sig span{display:inline-block;margin-right:8px;font-size:12px;color:var(--ink-2)}
+.sig span b{font-family:var(--serif);color:var(--accent);font-weight:500;margin-left:1px}
+.rk-cal{font-size:11.5px;color:var(--ink-3);margin:2px 0 14px;line-height:1.6}
+.rt{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
+.rt th{text-align:left;font-weight:500;color:var(--ink-3);font-size:11.5px;padding:7px 8px;border-bottom:1px solid var(--line);letter-spacing:.04em}
+.rt td{padding:6px 8px;border-bottom:1px solid var(--line);color:var(--ink-2);vertical-align:top}
+.rt tr:last-child td{border-bottom:none}
+.rt .num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--serif)}
+.rt .kw{color:var(--ink)}
+details.rk-more{margin-top:12px}
+details.rk-more>summary{cursor:pointer;font-size:12px;color:var(--accent);padding:6px 0;user-select:none}
+details.rk-more .rt{max-height:420px;overflow:auto;display:block}
+.hw{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.hw span{background:var(--paper-2);border:1px solid var(--line);border-radius:2px;padding:4px 9px;font-size:12.5px;color:var(--ink)}
+.hw span b{font-family:var(--serif);color:var(--accent);margin-left:5px;font-weight:500}
+.cloud-box{width:100%;background:var(--paper-2);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.cloud-box.small{background:transparent;border:none}
+.cloud-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:14px}
+.cloud-cell{border:1px solid var(--line);border-radius:2px;padding:10px 12px 4px;background:var(--paper-2)}
+.cloud-cap{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;margin-bottom:2px}
+.kw-cloud{line-height:1.9}
+.kw-cloud span{display:inline-block;margin-right:9px;color:var(--ink)}
+.kw-cloud span:nth-child(1){color:var(--accent);font-weight:600}
+.kw-cloud span:nth-child(2){color:var(--ink);font-weight:500}
+/* ---------- 结论驱动图表（自动发现） ---------- */
+.plan-intro{font-size:13px;color:var(--ink-2);max-width:82ch;line-height:1.9;margin:0 0 4px}
+.plan-intro b{color:var(--ink);font-weight:500}
+.mod{margin-top:44px;padding-top:24px;border-top:1px solid var(--line);--mc:var(--accent)}
+.mod:first-child{margin-top:20px;border-top:none;padding-top:0}
+.mod-head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}
+/* --mc = 本图主色（由 JS 按分析视角注入）：编号、结论引线、视角标签随图换色，
+   颜色因此承担"这是哪一块内容"的分区语义，而不是第几根柱子的装饰 */
+.mod-no{font-family:var(--serif);font-size:12px;color:var(--mc);border:1px solid var(--mc);
+  border-radius:2px;padding:3px 7px;line-height:1;letter-spacing:.05em;white-space:nowrap}
+.mod-head h2{font-family:var(--serif);font-size:21px;font-weight:600;margin:0;line-height:1.4;flex:1 1 auto}
+.mod-kind{font-size:12px;color:var(--mc);opacity:.8;letter-spacing:.06em;
+  border-bottom:1px solid var(--mc);padding-bottom:1px}
+.tag{font-size:11.5px;padding:3px 9px;border-radius:2px;white-space:nowrap;border:1px solid}
+.tag-s{border-color:var(--accent);color:var(--accent)}
+.tag-m{border-color:var(--accent-2);color:var(--accent-2)}
+.tag-w{border-color:var(--line);color:var(--ink-3)}
+.tag-derived{border-color:var(--accent-3);color:var(--accent-3);border-style:dashed}
+.scale-toggle{font-family:inherit;font-size:11.5px;color:var(--mc);background:transparent;
+  border:1px dashed var(--mc);border-radius:2px;padding:3px 9px;cursor:pointer;
+  letter-spacing:.02em;line-height:1.4}
+.scale-toggle:hover{background:var(--paper-2)}
+.claim{font-size:14.5px;line-height:1.95;color:var(--ink);margin:0 0 16px;max-width:82ch;
+  padding-left:14px;border-left:2px solid var(--mc)}
+.claim-mark{display:inline-block;font-family:var(--serif);font-size:11px;letter-spacing:.14em;
+  color:var(--mc);margin-right:10px;vertical-align:1px}
+.chart-plan{height:400px}
+.why{font-size:12.5px;color:var(--ink-3);line-height:1.9;margin:14px 0 0;max-width:82ch}
+.why b{color:var(--ink-2);font-weight:500}
+.evidence{margin-top:12px;border:1px solid var(--line);background:var(--paper-2)}
+.evidence summary{cursor:pointer;padding:10px 14px;font-size:12.5px;color:var(--ink-2);
+  letter-spacing:.02em;user-select:none}
+.evidence summary:hover{color:var(--accent)}
+.evidence .tb{margin:0;padding:0 14px 14px}
+.evidence .tb th,.evidence .tb td{font-size:12.5px;padding:7px 8px}
+.rs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:18px 0 4px}
+.rs-card{border:1px solid var(--line);background:var(--paper-2);padding:12px 14px}
+.rs-card h4{font-size:12.5px;font-weight:500;margin:0 0 6px;color:var(--ink)}
+.rs-card p{font-size:12px;color:var(--ink-3);margin:2px 0;line-height:1.7}
+.rs-card code{font-size:11.5px;color:var(--accent-2);word-break:break-all}
+.rs-src{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:400;
+  padding:0 6px;border:1px solid var(--accent-2);color:var(--accent-2);
+  border-radius:2px;vertical-align:1px;white-space:nowrap}
+/* 结构自检：行宽不一致 / 可能错位时，必须显眼，不能藏在 note 小字里 */
+.rs-warn-badge{border-color:#b4552d;color:#b4552d}
+.rs-warn{margin:4px 0 2px;padding:6px 9px;border-left:2px solid #b4552d;
+  background:rgba(180,85,45,.07);font-size:11.5px;color:#8d3f20;line-height:1.65}
+.rs-cols{display:flex;flex-wrap:wrap;gap:5px 8px;margin-top:6px}
+.rs-col{display:inline-flex;align-items:center;font-family:var(--mono);font-size:11.5px;
+  color:var(--accent-2)}
+.rs-ty{font-style:normal;font-family:var(--sans);font-size:10px;margin-left:3px;
+  padding:0 4px;border-radius:2px;background:var(--paper-3);color:var(--ink-3)}
+.rs-ty.ty-numeric{color:#8a5a00;background:rgba(180,120,20,.12)}
+.rs-ty.ty-time{color:#2c5f7c;background:rgba(44,95,124,.12)}
+.rs-ty.ty-id{color:#7a4a7a;background:rgba(122,74,122,.12)}
+.rs-ty.ty-empty{color:#b4552d;background:rgba(180,85,45,.12)}
+
+/* ---------- 事实明细表 ---------- */
+.facts-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 12px}
+#facts-q{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--paper-2);
+  border:1px solid var(--line);border-radius:2px;padding:7px 11px;min-width:230px;flex:1 1 230px}
+#facts-q:focus{outline:none;border-color:var(--accent)}
+#facts-set{font-family:var(--sans);font-size:12.5px;color:var(--ink-2);background:var(--paper-2);
+  border:1px solid var(--line);border-radius:2px;padding:7px 9px;max-width:320px}
+.facts-only{font-size:12.5px;color:var(--ink-2);cursor:pointer;user-select:none;
+  display:inline-flex;align-items:center;gap:6px}
+.src-tag{display:inline-block;font-size:10.5px;padding:0 6px;border-radius:2px;border:1px solid;
+  margin:0 2px;vertical-align:1px;white-space:nowrap}
+.src-llm{border-color:var(--accent);color:var(--accent)}
+.audit{margin:16px 0 0;padding:10px 14px;border-left:3px solid var(--line);
+  background:var(--paper-2);font-size:12.5px;line-height:1.75;color:var(--ink-2)}
+.audit.on{border-left-color:var(--accent-2)}
+.audit.bad{border-left-color:var(--accent)}
+.audit strong{color:var(--ink);font-weight:600}
+.src-rule{border-color:var(--line);color:var(--ink-3)}
+.f-ev{font-size:12px;color:var(--ink-3);line-height:1.7;max-width:46ch}
+.f-un{font-size:12px;color:var(--ink-3)}
+
+/* ---------- 表格 ---------- */
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:11.5px;letter-spacing:.06em;
+  border-bottom:1px solid var(--line);padding:8px 10px;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+td.num{font-variant-numeric:tabular-nums;color:var(--ink-2)}
+tbody tr:hover{background:var(--paper-3)}
+.tw{overflow-x:auto}
+
+/* ---------- 时间线 ---------- */
+.timeline{position:relative;padding-left:26px;margin-top:6px}
+.timeline::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:1px;background:var(--line)}
+.tl-item{position:relative;padding-bottom:22px}
+.tl-item::before{content:"";position:absolute;left:-24px;top:7px;width:9px;height:9px;border-radius:50%;
+  background:var(--accent);border:2px solid var(--paper)}
+.tl-time{font-family:var(--mono);font-size:12px;color:var(--accent-2);letter-spacing:.03em}
+.tl-text{font-size:13.5px;color:var(--ink);margin-top:3px;line-height:1.75}
+.tl-chapter{font-size:11.5px;color:var(--ink-3);margin-top:3px}
+
+/* ---------- 摘录 ---------- */
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 16px;margin:0 0 18px}
+.quote p{margin:0 0 6px;font-size:14px;line-height:1.85}
+.quote .from{font-size:11.5px;color:var(--ink-3)}
+
+/* ---------- 摘要块 ---------- */
+.abstract{background:var(--paper-2);border:1px solid var(--line);padding:22px 24px;margin-top:18px}
+.abstract .lead{font-family:var(--serif);font-size:16px;line-height:1.9;margin:0 0 14px}
+.abstract ul{margin:0;padding-left:18px}
+.abstract li{font-size:13.5px;line-height:1.85;color:var(--ink-2);margin-bottom:4px}
+
+footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+@media(max-width:720px){
+  .paper{padding:24px 16px 70px}
+  .chart{height:320px}.chart.tall{height:380px}
+  .card .value{font-size:25px}
+  .toolbar{position:static}
+}
+@media print{
+  .toolbar{display:none}
+  body{background:#fff}
+  .module{page-break-inside:avoid}
+  .chart{page-break-inside:avoid}
+}
+
+/* ---- report customization: themes / density / stack order ---- */
+html[data-report-theme="paper"]{
+  --paper:#F4F0E8; --paper-2:#FFFcf7; --paper-3:#EBE6DB;
+  --ink:#15241C; --ink-2:#4A5A50; --ink-3:#7A877E;
+  --line:#D8D0C2; --line-soft:#E8E2D6;
+  --accent:#1F4A3A; --accent-2:#2E7A6A; --accent-3:#C08A2E; --accent-4:#3B5A80;
+}
+html[data-report-theme="business"]{
+  --paper:#F3F5F8; --paper-2:#FFFFFF; --paper-3:#E8ECF1;
+  --ink:#1A2330; --ink-2:#4A5565; --ink-3:#7A8699;
+  --line:#D5DCE6; --line-soft:#E8EEF5;
+  --accent:#2C4A6E; --accent-2:#3B6FA0; --accent-3:#C08A2E; --accent-4:#5C6B73;
+}
+html[data-report-theme="business"][data-theme="dark"],
+html[data-report-theme="paper"][data-theme="dark"],
+html[data-report-theme="dark"]{
+  --paper:#121816; --paper-2:#171D19; --paper-3:#1E2621;
+  --ink:#E8E4DA; --ink-2:#A8B2AA; --ink-3:#6F7A72;
+  --line:#2A332E; --line-soft:#232B26;
+  --accent:#C8E078; --accent-2:#5CB8A4; --accent-3:#E0AE55; --accent-4:#7FA8D6;
+}
+html[data-density="compact"] .chart{height:280px}
+html[data-density="compact"] .chart.tall{height:340px}
+html[data-density="compact"] .chart.short{height:220px}
+html[data-density="compact"] .chart-plan{height:300px}
+html[data-density="compact"] .module{margin-top:36px;padding-top:18px}
+html[data-density="detailed"] .chart{height:460px}
+html[data-density="detailed"] .chart.tall{height:540px}
+html[data-density="detailed"] .chart.short{height:360px}
+html[data-density="detailed"] .chart-plan{height:480px}
+html[data-density="detailed"] .module{margin-top:64px;padding-top:30px}
+.report-stack{display:flex;flex-direction:column}
+.mod-group{min-width:0}
+.mod-group > .module:first-child{margin-top:26px}
+.mod-empty{border:1px dashed var(--line);padding:16px 18px;margin-top:22px;font-size:13px;color:var(--ink-3);background:var(--paper-2)}
+.tb-search{display:flex;align-items:center;gap:8px;flex:1 1 200px;justify-content:flex-end}
+.tb-search input{
+  min-width:160px;max-width:280px;flex:1;border:1px solid var(--line);background:var(--paper-2);
+  color:var(--ink);padding:5px 10px;border-radius:2px;font-size:12.5px;
+}
+.tb-search .tb-count{font-size:12px;color:var(--ink-3);white-space:nowrap}
+.mod-group.search-hide,.module.search-hide{display:none !important}
+
+</style>
+</head>
+<body>
+{% if ropts is not defined %}{% set ropts = {"modules":["summary","metrics","charts","evidence","structure"],"show":{"summary":true,"metrics":true,"charts":true,"evidence":true,"structure":true},"order_index":{"summary":1,"metrics":2,"charts":3,"evidence":4,"structure":5},"theme":"paper","density":"balanced","show_evidence":true} %}{% endif %}
+<div class="paper">
+
+  <header class="masthead">
+    <div class="kicker">DOCVIZ · 文档可视化分析报告</div>
+    <h1>{{ result.doc.title }}</h1>
+    <div class="metaline">
+      <span class="tag">{{ result.doc.type }}</span>
+      {% if result.doc.meta.pages %}<span>{{ result.doc.meta.pages }} 页</span><i class="sep"></i>{% endif %}
+      {% if result.doc.meta.author %}<span>{{ result.doc.meta.author }}</span><i class="sep"></i>{% endif %}
+      <span>{{ result.doc.name }}</span><i class="sep"></i>
+      <span>生成于 {{ result.generated_at }}</span><i class="sep"></i>
+      <span>耗时 {{ result.elapsed }} 秒</span>
+    </div>
+    <div class="bigrule"></div>
+    {% set aud = result.llm_audit %}
+    {% if aud and aud.mode and aud.mode != 'off' %}
+    <div class="audit on">本次分析使用了<strong>大模型</strong>（{{ aud.model }}）：
+      {% if aud.llm_calls %}共 <strong>{{ aud.llm_calls }}</strong> 次调用，消耗
+      <strong>{{ aud.tokens_total }}</strong> token（输入 {{ aud.tokens_in }} / 输出 {{ aud.tokens_out }}），
+      约 <strong>¥{{ '%.4f'|format(aud.cost_cny or 0) }}</strong>。{% else %}
+      本次未产生新调用（全部命中缓存）。{% endif %}
+      {% if aud.extract_cache_hits %}另有 {{ aud.extract_cache_hits }} 条抽取结果复用缓存。{% endif %}
+      数值定位与全部统计仍在本机完成；模型给出的数字若在原文找不到，该条会被丢弃。</div>
+    {% else %}
+    <div class="audit">本次分析<strong>未使用大模型</strong>：全部结果由本机规则与统计生成，没有发出网络请求。</div>
+    {% endif %}
+    {# 模型没读完整份文档，必须单独占一行说清楚。抽取是**从头截断**不是抽样，
+       尾部整段模型一眼没看过 —— 不说的话，读者会以为整份都被模型读过了。 #}
+    {% if aud and aud.extract_chars_skipped and aud.extract_chars_total %}
+    <div class="audit bad">
+      待模型抽取的正文共 {{ "{:,}".format(aud.extract_chars_total) }} 字
+      （{{ "{:,}".format(aud.extract_sent_total) }} 句），
+      其中<strong>末尾 {{ "{:,}".format(aud.extract_chars_skipped) }} 字
+      （{{ (aud.extract_chars_skipped / aud.extract_chars_total * 100)|round }}%）超出单次预算
+      {{ "{:,}".format(aud.extract_budget) }} 字，没有送模型</strong>，
+      只由规则抽取 —— 这部分的主体识别会弱一些。
+      可在 <code>config.json</code> 调大 <code>llm.extract_max_chars</code>（成本同比例上升）。
+    </div>
+    {% endif %}
+    {% if result.doc.warnings %}
+    <div class="note">提示：{% for w in result.doc.warnings %}{{ w }}{% if not loop.last %}；{% endif %}{% endfor %}</div>
+    {% endif %}
+    {% if result.report_options and result.report_options.user_brief %}
+    <div class="note"><strong>本次生成要求</strong><div style="white-space:pre-wrap;margin-top:6px">{{ result.report_options.user_brief }}</div>
+    {% if result.report_options.brief_applied %}<div style="margin-top:5px">已执行的设置：{% for item in result.report_options.brief_applied %}{{ item }}{% if not loop.last %}；{% endif %}{% endfor %}</div>{% endif %}
+    {% if result.report_options.brief_unapplied %}<div style="margin-top:5px">未自动执行：以上要求中超出主题、密度、模块取舍与顺序的部分未应用。正文事实和结论仍来自解析结果，未按要求编造。</div>{% endif %}</div>
+    {% endif %}
+    {% if result.coverage and result.coverage.level != 'good' %}
+    <div class="cov cov-{{ result.coverage.level }}">
+      <div class="cov-h">
+        {% if result.coverage.level == 'poor' %}
+        这份文档没能读懂，下面的结论不宜直接采信
+        {% else %}
+        只读到了一部分内容
+        {% endif %}
+      </div>
+      <ul class="cov-list">
+        {% for it in result.coverage.issues %}<li>{{ it }}</li>{% endfor %}
+      </ul>
+      {% if result.coverage.advice %}<div class="cov-a">{{ result.coverage.advice }}</div>{% endif %}
+      <div class="cov-m">
+        正文 {{ result.coverage.chars }} 字 · 抽出 {{ result.coverage.facts }} 条事实 ·
+        内容层图 {{ result.coverage.content_charts }} 张
+      </div>
+    </div>
+    {% endif %}
+  </header>
+
+  <div class="toolbar">
+    <div class="tb-left">
+      <button class="btn" onclick="toggleTheme()">切换深浅色</button>
+      <button class="btn" onclick="window.print()">打印 / 存为 PDF</button>
+      <button class="btn" onclick="exportSVG()">导出矢量 SVG（论文用）</button>
+      <button class="btn" onclick="exportCSV()">导出数据表 CSV</button>
+      <button class="btn" onclick="exportJSON()">导出数据 JSON</button>
+      <button class="btn" onclick="exportPNG()">导出图表 PNG</button>
+      {% if report_filename %}
+      <a class="btn" id="wb-open" href="/demo?report={{ report_filename|e }}" style="text-decoration:none">在报告工作台打开</a>
+      {% endif %}
+    </div>
+    <div class="tb-search">
+      <input id="report-q" type="search" placeholder="在报告中搜索…" autocomplete="off" aria-label="在报告中搜索">
+      <span class="tb-count" id="report-q-count" hidden></span>
+    </div>
+    <nav class="tb-nav">
+      {# 导航只列**实际渲染出来**的模块 #}
+      {% if ropts.show.structure and result.doc.chapters and result.doc.chapters|length > 1 %}<a href="#m-structure">章节</a>{% endif %}
+      {% if ropts.show.charts and result.keywords.top %}<a href="#m-keywords">关键词</a>{% endif %}
+      {% if ropts.show.charts and result.keywords.cloud %}<a href="#m-cloud">词云</a>{% endif %}
+      {% if ropts.show.charts and result.phrases.top %}<a href="#m-phrases">短语</a>{% endif %}
+      {% if ropts.show.charts and result.topics.topics %}<a href="#m-topics">主题</a>{% endif %}
+      {% if ropts.show.charts and result.readability.hist %}<a href="#m-read">句长</a>{% endif %}
+      {% if ropts.show.charts and result.entities.counts %}<a href="#m-entities">实体</a>{% endif %}
+      {% if ropts.show.charts and result.timeline.events %}<a href="#m-timeline">时间线</a>{% endif %}
+      {% if ropts.show.charts and result.sentiment.overall %}<a href="#m-tone">语气</a>{% endif %}
+      {% if ropts.show.evidence %}<a href="#m-facts">事实</a>{% endif %}
+      {% if ropts.show.metrics %}<a href="#m-metrics">指标</a>{% endif %}
+    </nav>
+  </div>
+
+  <div class="report-stack">
+  {% if not (ropts.show.summary or ropts.show.metrics or ropts.show.charts or ropts.show.evidence or ropts.show.structure) %}
+  <div class="mod-empty">未选择任何报告内容模块，因此本页没有正文。请回到上传页至少勾选一个模块后重新分析。</div>
+  {% endif %}
+
+  {% if ropts.show.metrics %}
+  <div class="mod-group" id="grp-metrics" data-module="metrics" style="order:{{ ropts.order_index.metrics }}">
+  <div id="m-metrics"></div>
+  <!-- 概览指标 -->
+  {% if result.table_stats %}
+  <!-- Excel：读者要的是"表格有多大"，不是"多少字、平均句长几字"——
+       后者是在表格行拼出来的文本上算的，说出来是同义反复。 -->
+  <section class="cards">
+    <div class="card" style="--bar:var(--accent)">
+      <div class="label">{{ result.table_stats.kind }}</div>
+      <div class="value">{{ result.table_stats.sheets }}<span class="unit">{{ result.table_stats.unit }}</span></div>
+      <div class="sub">共 {{ result.table_stats.tables }} 张表进入分析（空行分隔的会分开建表）</div>
+    </div>
+    <div class="card" style="--bar:var(--accent-2)">
+      <div class="label">记录数</div>
+      <div class="value">{{ "{:,}".format(result.table_stats.rows) }}<span class="unit">条</span></div>
+      <div class="sub">已按表头对齐、剔除空行</div>
+    </div>
+    <div class="card" style="--bar:var(--accent-3)">
+      <div class="label">字段数</div>
+      <div class="value">{{ result.table_stats.fields }}<span class="unit">个</span></div>
+      <div class="sub">多行表头已合并为一层列名</div>
+    </div>
+    <div class="card" style="--bar:var(--accent-4)">
+      <div class="label">可计量事实</div>
+      <div class="value">{{ result.coverage.facts or 0 }}<span class="unit">条</span></div>
+      <div class="sub">每条都可在原表定位到单元格</div>
+    </div>
+  </section>
+  {% elif result.roster and result.roster.school %}
+  <!-- 名单：读者要的是"这份名单有多大、覆盖多宽"，不是"多少字、几分钟读完"——
+       后者是在表格行拼出来的文本上算的，182,532 字、353 分钟对一份 3,578 条的
+       立项名单毫无意义。 -->
+  <section class="cards">
+    <div class="card" style="--bar:var(--accent)">
+      <div class="label">立项总数</div>
+      <div class="value">{{ "{:,}".format(result.roster.school.total) }}<span class="unit">{{ result.roster.school.unit }}</span></div>
+      <div class="sub">来自 {{ "{:,}".format(result.roster.school.distinct) }} 个单位</div>
+    </div>
+    <div class="card" style="--bar:var(--accent-2)">
+      <div class="label">覆盖学科</div>
+      <div class="value">{{ result.roster.disc_keywords|length }}<span class="unit">个</span></div>
+      <div class="sub">首位 {{ result.roster.disc_keywords[0].discipline if result.roster.disc_keywords else '—' }}
+        （{{ result.roster.disc_keywords[0].count if result.roster.disc_keywords else 0 }} 项）</div>
+    </div>
+    <div class="card" style="--bar:var(--accent-3)">
+      <div class="label">覆盖省份</div>
+      <div class="value">{{ result.roster.region.regions|length if result.roster.region else 0 }}<span class="unit">个</span></div>
+      <div class="sub">已识别 {{ result.roster.region.coverage if result.roster.region else 0 }}%
+        {%- if result.roster.region and result.roster.region.unknown %}，{{ result.roster.region.unknown }} 项无法归属{% endif %}</div>
+    </div>
+    <div class="card" style="--bar:var(--accent-4)">
+      <div class="label">首位单位</div>
+      <div class="value" style="font-size:19px">{{ result.roster.school.top[0].name if result.roster.school.top else '—' }}</div>
+      <div class="sub">{{ result.roster.school.top[0].count if result.roster.school.top else 0 }} 项
+        {%- if result.roster.school.type_labels and result.roster.school.top %}
+        {%- set _t = result.roster.school.top[0].by_type %}
+        {%- for b in _t %}{% if b.count %} · {{ b.label[:2] }} {{ b.count }}{% endif %}{% endfor %}{% endif %}</div>
+    </div>
+    <div class="card" style="--bar:var(--accent)">
+      <div class="label">研究地域命中</div>
+      <div class="value">{{ result.roster.research_regions.hit_items if result.roster.research_regions else 0 }}<span class="unit">项</span></div>
+      <div class="sub">课题名含地域词，占 {{ result.roster.research_regions.hit_share if result.roster.research_regions else 0 }}%</div>
+    </div>
+    <div class="card" style="--bar:var(--accent-2)">
+      <div class="label">头号热点词</div>
+      <div class="value" style="font-size:19px">{{ result.roster.hot.top[0].word if result.roster.hot and result.roster.hot.top else '—' }}</div>
+      <div class="sub">出现 {{ result.roster.hot.top[0].count if result.roster.hot and result.roster.hot.top else 0 }} 项</div>
+    </div>
+  </section>
+  {% else %}
+  <section class="cards">
+    <div class="card" style="--bar:var(--accent)">
+      <div class="label">总字数</div>
+      <div class="value">{{ "{:,}".format(result.overview.char_total or 0) }}<span class="unit">字</span></div>
+      <div class="sub">中文 {{ "{:,}".format(result.overview.cjk_chars or 0) }} 字 · 英文 {{ result.overview.english_words or 0 }} 词</div>
+    </div>
+    <div class="card" style="--bar:var(--accent-2)">
+      <div class="label">段落与章节</div>
+      <div class="value">{{ result.overview.paragraphs or 0 }}<span class="unit">段</span></div>
+      <div class="sub">{{ result.overview.chapters or 0 }} 个章节 · 平均 {{ result.overview.avg_paragraph_len or 0 }} 字/段</div>
+    </div>
+    <div class="card" style="--bar:var(--accent-3)">
+      <div class="label">句子</div>
+      <div class="value">{{ "{:,}".format(result.overview.sentences or 0) }}<span class="unit">句</span></div>
+      <div class="sub">平均 {{ result.overview.avg_sentence_len or 0 }} 字 · 中位 {{ result.overview.median_sentence_len or 0 }} 字</div>
+    </div>
+    <div class="card" style="--bar:var(--accent-4)">
+      <div class="label">词汇量</div>
+      <div class="value">{{ "{:,}".format(result.overview.vocab_size or 0) }}<span class="unit">词</span></div>
+      <div class="sub">词汇丰富度 TTR {{ result.overview.ttr or 0 }}</div>
+    </div>
+    <div class="card" style="--bar:var(--accent)">
+      <div class="label">阅读时长</div>
+      <div class="value">{{ result.overview.reading_minutes or 0 }}<span class="unit">分钟</span></div>
+      <div class="sub">按中文 400 字/分钟估算</div>
+    </div>
+    {% if result.readability %}
+    <div class="card" style="--bar:var(--accent-2)">
+      <div class="label">可读性</div>
+      <div class="value">{{ result.readability.index or 0 }}<span class="unit">分</span></div>
+      <div class="sub">低频词占比 {{ (result.readability.hard_ratio or 0) * 100 }}%</div>
+    </div>
+    {% endif %}
+    {% if result.sentiment %}
+    <div class="card" style="--bar:var(--accent-3)">
+      <div class="label">情感倾向</div>
+      <div class="value">{{ result.sentiment.overall.score if result.sentiment.overall else 0 }}</div>
+      <div class="sub">{{ (result.sentiment.overall.label if result.sentiment.overall else "—") }} · 正面句 {{ ((result.sentiment.overall.pos_ratio or 0) * 100)|round }}%</div>
+    </div>
+    {% endif %}
+    {% if result.keywords.top %}
+    <div class="card" style="--bar:var(--accent-4)">
+      <div class="label">头号关键词</div>
+      <div class="value" style="font-size:22px">{{ result.keywords.top[0].word if result.keywords.top else "—" }}</div>
+      <div class="sub">出现 {{ result.keywords.top[0].count if result.keywords.top else 0 }} 次</div>
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  </div>
+  {% else %}
+  {# metrics omitted by report_options #}
+  {% endif %}
+
+  {% if ropts.show.summary %}
+  <div class="mod-group" id="grp-summary" data-module="summary" style="order:{{ ropts.order_index.summary }}">
+  {% if result.llm and result.llm.available %}
+  <div class="abstract" id="m-summary">
+    <p class="lead">{{ result.llm.summary }}</p>
+    {% if result.llm.points %}
+    <ul>{% for p in result.llm.points %}<li>{{ p }}</li>{% endfor %}</ul>
+    {% endif %}
+    <div class="note">摘要由大模型生成（{{ result.llm.model }}），其余指标均为规则统计结果。</div>
+  </div>
+  {% else %}
+  <p class="lede" id="m-summary">{{ result.insights.overview }} 文档共 {{ result.doc.chapters|length }} 个章节{% if result.keywords.top %}，
+    高频主题词包括 {% for k in result.keywords.top[:5] %}{{ k.word }}{% if not loop.last %}、{% endif %}{% endfor %}{% endif %}。
+    <span class="src">摘要由规则统计自动生成（未启用大模型增强）</span>
+  </p>
+  {% endif %}
+  <!-- 关键要素：条款式文档（合同/法规/政策）唯一有效的输出形态。
+       这类文档没有表格，统计图的显著性永远输给句子画像，
+       硬套只会得到"论述功能构成"这类没信息量的图。 -->
+  {% if result.profile and result.profile.key_elements %}
+  <section class="module" id="m-profile">
+    <div class="mhead"><span class="mnum">要</span>
+      <div>
+        <h2>这份文档说了什么</h2>
+        <p class="msub">{{ result.profile.what_it_is }}</p>
+      </div>
+    </div>
+    <div class="kv-grid">
+      {% for e in result.profile.key_elements %}
+      <div class="kv">
+        <div class="kv-k">{{ e.label }}</div>
+        <div class="kv-v{% if e.pending %} kv-pending{% endif %}">{{ e.value }}{% if e.pending %}<span class="kv-tag">待填写</span>{% endif %}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if result.profile.suggested_focus %}
+    <div class="note">如果只看一个方面：{{ result.profile.suggested_focus }}</div>
+    {% endif %}
+    <div class="note">每条要素都可在原文中逐字定位；模型只判断"该看什么"，不做换算与计算。</div>
+  </section>
+  {% endif %}
+
+  </div>
+  {% endif %}
+
+  <!--rc:roster-->
+  {% if ropts.show.charts %}
+  <div class="mod-group" data-module="charts" style="order:{{ ropts.order_index.charts }}">
+  {% if result.roster and (result.roster.school or result.roster.region or result.roster.hot) %}
+  <section class="module" id="m-roster">
+    <div class="mhead"><span class="mnum">◆</span>
+      <div>
+        <h2>名单专项分析</h2>
+        <p class="msub">学校排名、地域格局、研究热点 —— 按这份名单自身的结构算出来的</p>
+      </div>
+    </div>
+
+    {% if result.roster.conclusions %}
+    <div class="concl">
+      {% for c in result.roster.conclusions %}
+      <div class="concl-item">
+        <div class="concl-t">{{ c.title }}</div>
+        <div class="concl-x">{{ c.text }}</div>
+        <div class="concl-e">{{ c.evidence }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if result.roster.narrative and result.roster.narrative.sections %}
+    <h3 class="sub-h" style="margin-top:8px">综合分析</h3>
+    <p class="rk-cal">以下由大模型基于上面的统计结果生成 ——
+      <b>未引入任何外部知识</b>，每个数字都经过校验（对不上就整段丢弃），
+      不含预测与建议。</p>
+    <div class="narr">
+      {% for s in result.roster.narrative.sections %}
+      <div class="narr-item">
+        <div class="narr-t">{{ s.title }}</div>
+        <div class="narr-x">{{ s.text }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if result.roster.school %}
+    <h3 class="sub-h">学校立项数排名</h3>
+    <p class="rk-cal">{{ result.roster.school.caliber }}</p>
+    <div class="rk">
+      {% for s in result.roster.school.top %}
+      <div class="rk-row">
+        <div class="rk-name" title="{{ s.name }}">{{ loop.index }}. {{ s.name }}
+          {% if s.by_type %}<span class="rk-tag">{% for b in s.by_type %}{% if b.count %}{{ b.label[:2] }} {{ b.count }}{% if not loop.last %} · {% endif %}{% endif %}{% endfor %}</span>{% endif %}
+        </div>
+        <div class="rk-bar" style="width:{{ (s.count / result.roster.school.top[0].count * 100)|round(1) }}%"></div>
+        <div class="rk-val">{{ s.count }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <details class="rk-more">
+      <summary>展开完整 {{ result.roster.school.distinct }} 个单位</summary>
+      <table class="rt">
+        <thead><tr><th>#</th><th>单位</th><th style="text-align:right">立项数</th>
+        {% for lb in result.roster.school.type_labels %}<th style="text-align:right">{{ lb }}</th>{% endfor %}
+        <th style="text-align:right">占比</th><th style="text-align:right">合并写法</th></tr></thead>
+        <tbody>
+        {% for s in result.roster.school.all %}
+          <tr><td class="num">{{ loop.index }}</td><td>{{ s.name }}</td>
+              <td class="num">{{ s.count }}</td>
+              {% for b in s.by_type %}<td class="num">{{ b.count or '—' }}</td>{% endfor %}
+              <td class="num">{{ s.share }}%</td>
+              <td class="num">{% if s.variants > 1 %}{{ s.variants }}{% else %}—{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </details>
+    {% endif %}
+
+    {% if result.roster.region and result.roster.region.regions %}
+    <h3 class="sub-h" style="margin-top:34px">地域格局</h3>
+    <p class="rk-cal">按责任单位所在省份统计，已识别 {{ result.roster.region.coverage }}%
+      （{{ result.roster.region.total - result.roster.region.unknown }} 项）；
+      {% if result.roster.region.unknown %}另有 {{ result.roster.region.unknown }} 项校名不含地名、无法归属{% endif %}。</p>
+    <div class="rk">
+      {% for r in result.roster.region.regions %}
+      <div class="rk-row">
+        <div class="rk-name">{{ r.region }}</div>
+        <div class="rk-bar" style="width:{{ (r.count / result.roster.region.regions[0].count * 100)|round(1) }}%;opacity:.62"></div>
+        <div class="rk-val">{{ r.count }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if result.roster.research_regions and result.roster.research_regions.regions %}
+    <h3 class="sub-h" style="margin-top:34px">研究对象的地域分布</h3>
+    <p class="rk-cal">{{ result.roster.research_regions.note }}。
+      注意这与上面「地域格局」不是一回事：上面是<b>学校在哪</b>，这里是<b>研究关注哪</b>。</p>
+    <div class="rk">
+      {% for r in result.roster.research_regions.regions %}
+      <div class="rk-row">
+        <div class="rk-name">{{ r.region }}</div>
+        <div class="rk-bar" style="width:{{ (r.count / result.roster.research_regions.regions[0].count * 100)|round(1) }}%;opacity:.45"></div>
+        <div class="rk-val">{{ r.count }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if result.roster.hot and result.roster.hot.top %}
+    <h3 class="sub-h" style="margin-top:34px">研究热点词</h3>
+    <p class="rk-cal">从「{{ result.roster.hot.source_col }}」列分词统计（{{ result.roster.hot.total }} 条），
+      已剔除虚词与研究方法词。这是这份名单在研究什么，不是文档的写作风格。</p>
+    <div class="hw">
+      {% for w in result.roster.hot.top[:24] %}
+      <span>{{ w.word }}<b>{{ w.count }}</b></span>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if result.roster.hot and result.roster.hot.top %}
+    <h3 class="sub-h" style="margin-top:34px">题名词云</h3>
+    <p class="rk-cal">字号对应词频，颜色分层。词来自「课题名称」列，已剔除通用词与方法词。</p>
+    <div class="cloud-box" id="chart-cloud-roster" style="height:360px"></div>
+    {% endif %}
+
+    {% if result.roster.disc_keywords %}
+    <h3 class="sub-h" style="margin-top:34px">分学科关键词</h3>
+    <p class="rk-cal">左边是<b>高频词</b>（这个学科说得最多），右边是<b>特色词</b>：
+      该词在本学科的出现比例 ÷ 在全体名单中的比例，倍数越高越是这个学科的「指纹」。
+      高频词各学科都差不多（治理/创新/数字），特色词才区分得开。</p>
+    <table class="rt">
+      <thead><tr><th style="width:140px">学科</th><th style="width:64px;text-align:right">立项数</th>
+      <th>高频词（字号 = 相对频次）</th><th style="width:230px">特色词（lift，本学科 vs 全体）</th></tr></thead>
+      <tbody>
+      {% for d in result.roster.disc_keywords %}
+        <tr><td class="kw">{{ d.discipline }}</td><td class="num">{{ d.count }}</td>
+            <td class="kw-cloud">{% for k in d.keywords %}<span style="font-size:{{ (11 + (k.count / d.keywords[0].count) * 5)|round(1) }}px" title="{{ k.word }}：{{ k.count }} 项">{{ k.word }}</span>{% endfor %}</td>
+            <td class="sig">{% for k in d.signature %}<span title="{{ k.word }}：本学科 {{ k.count }} 项，是全体平均的 {{ k.lift }} 倍">{{ k.word }}<b>×{{ k.lift }}</b></span>{% endfor %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    <h3 class="sub-h" style="margin-top:34px">分学科词云</h3>
+    <p class="rk-cal">每个学科单独一张，字号是该词在本学科内的相对频次 —— 同一张图里看不出跨学科差异，分开才看得清。</p>
+    <div class="cloud-grid">
+      {% for d in result.roster.disc_keywords[:6] %}
+      <div class="cloud-cell">
+        <div class="cloud-cap">{{ d.discipline }} · {{ d.count }} 项</div>
+        <div class="cloud-box small" id="chart-cloud-d{{ loop.index }}" style="height:190px"></div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if result.roster.pairs and result.roster.pairs.top %}
+    <h3 class="sub-h" style="margin-top:34px">词语共现：哪些概念经常一起出现</h3>
+    <p class="rk-cal">{{ result.roster.pairs.note }}。
+      词由左右邻字熵自动发现、再经大模型筛掉跨词碎片，不是 jieba 分词。</p>
+    <table class="rt">
+      <thead><tr><th>词对</th><th style="text-align:right">共现项数</th></tr></thead>
+      <tbody>
+      {% for x in result.roster.pairs.top %}
+        <tr><td class="kw">{{ x.pair }}</td><td class="num">{{ x.count }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+
+    {% if result.roster.policy_gap and result.roster.policy_gap.directions %}
+    <h3 class="sub-h" style="margin-top:34px">研究空白：政策热、立项少</h3>
+    <p class="rk-cal">{{ result.roster.policy_gap.note }}</p>
+    <table class="rt">
+      <thead><tr><th>方向</th><th>政策依据</th><th style="text-align:right">命中</th>
+      <th style="text-align:right">占比</th><th style="width:70px">判断</th></tr></thead>
+      <tbody>
+      {% for g in result.roster.policy_gap.directions %}
+        <tr{% if g.level == '空白' %} style="background:rgba(168,68,42,.06)"{% endif %}>
+          <td class="kw">{{ g.name }}</td>
+          <td style="color:var(--ink-3);font-size:11.5px">{{ g.basis }}</td>
+          <td class="num">{{ g.count }}</td>
+          <td class="num">{{ g.rate }}%</td>
+          <td><span class="lv lv-{{ g.level }}">{{ g.level }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+
+    {% if result.roster.by_type %}
+    <h3 class="sub-h" style="margin-top:34px">按项目类别看研究取向</h3>
+    <p class="rk-cal">全名单合起来看热词，会被数量最多的那一类主导（一般项目占 89%）。
+      分开看才看得见差异：重点项目偏什么、一般项目偏什么。</p>
+    <div class="cloud-grid">
+      {% for t in result.roster.by_type %}
+      <div class="cloud-cell">
+        <div class="cloud-cap">{{ t.type }} · {{ t.count }} 项</div>
+        {% if t.words %}
+        <div class="cloud-box small" id="chart-cloud-t{{ loop.index }}" style="height:170px"></div>
+        {% else %}
+        <p class="rk-cal" style="margin:8px 0">本类题名暂无达到频次门槛的热点词，不绘制空词云。</p>
+        {% endif %}
+        <div class="hw" style="margin:6px 0 2px">
+          {% for w in t.words[:8] %}<span>{{ w.word }}<b>{{ w.count }}</b></span>{% endfor %}
+        </div>
+        {% if t.discs %}
+        <div class="rk-cal" style="margin:2px 0 6px">主要学科：{% for d in t.discs[:3] %}{{ d.disc }} {{ d.count }}{% if not loop.last %} · {% endif %}{% endfor %}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  </div>
+  {% endif %}
+  <!--rc:plan-->
+  {% if ropts.show.charts %}
+  <div class="mod-group" data-module="charts" style="order:{{ ropts.order_index.charts }}">
+  <!-- 结论驱动：自动发现的分析视角（图表由文档内容反推，非固定模板） -->
+  <section class="module" id="m-plan">
+    <div class="mhead"><span class="mnum">A</span>
+      <div>
+        <h2>自动发现的分析视角</h2>
+        <p class="insight">这一节的图表不是预设模板。系统先把正文还原成可计数的记录集
+          （有表格就从表格还原；<b>全文没有表格时，把每个句子当记录、把语言标注当维度，重建出宽表</b>），
+          再在记录集上试跑构成 / 排名 / 趋势 / 交叉 / 分布 / 集中度 / 共现七种视角，
+          只保留显著性达标的结论，并据此反推需要什么指标、选什么图表类型。</p>
+      </div>
+    </div>
+    <div id="recordsets-host" class="rs"></div>
+    <div id="findings-host"></div>
+    <div id="findings-empty" class="empty" style="display:none">
+      本文档没有产出显著的结构化结论 —— 正文过短，既没有可还原的表格或清单，
+      也没有足够的句子用于标注重建；或各维度分布过于均匀、不足以支撑判断。
+      下方的语言形态测量部分仍然有效。
+    </div>
+  </section>
+
+  </div>
+  {% endif %}
+  <!--rc:facts-->
+  {% if ropts.show.evidence %}
+  <div class="mod-group" id="grp-evidence" data-module="evidence" style="order:{{ ropts.order_index.evidence }}">
+  <!-- B 事实明细：把"数字在说谁"直接摊开，可搜索、可回原文核对 -->
+  <section class="module" id="m-facts">
+    <div class="mhead"><span class="mnum">B</span>
+      <div>
+        <h2>事实明细</h2>
+        <p class="insight">报告图表均由以下真实提取数据生成。这里把抽出的可计量事实的
+          <b>主体 / 指标 / 数值 / 时期 / 原句</b>直接列出，可搜索、可核对——
+          默认优先展示正文三元组事实；名单型表格等记录集可在下方下拉切换，
+          <b>不表示已展开名单全部项目行</b>。标着<span class="src-tag src-llm">大模型</span>的行，
+          表示这条的主体由大模型从句子里归位而来；标着<span class="src-tag src-rule">规则</span>的
+          是规则从数值左邻窗口抓的。</p>
+      </div>
+    </div>
+    <div class="facts-bar">
+      <input id="facts-q" type="search" placeholder="搜索主体 / 指标 / 数值…" autocomplete="off">
+      <select id="facts-set"></select>
+      <label class="facts-only"><input id="facts-llm" type="checkbox"> 只看大模型归位的</label>
+      <span id="facts-count" class="note" style="padding:0"></span>
+    </div>
+    <div id="facts-warn" class="rs-warn" style="display:none"></div>
+    <div class="tw"><table id="facts-tbl">
+      <thead><tr id="facts-head"></tr></thead>
+      <tbody id="facts-body"></tbody>
+    </table></div>
+    <div id="facts-empty" class="empty" style="display:none">
+      本文档没有抽出可计量的事实记录。
+    </div>
+  </section>
+
+  </div>
+  {% endif %}
+  <!--rc:structure-->
+  {% if ropts.show.structure %}
+  <div class="mod-group" id="grp-structure" data-module="structure" style="order:{{ ropts.order_index.structure }}">
+  <!-- 01 章节结构 -->
+  {% if result.doc.chapters and result.doc.chapters|length > 1 %}
+  <section class="module" id="m-structure">
+    <div class="mhead"><span class="mnum">01</span>
+      <div><h2>章节结构</h2><p class="insight">{{ result.insights.structure }}</p></div>
+    </div>
+    <div class="chart" id="chart-structure"></div>
+    <div class="tw" style="margin-top:16px">
+      <table>
+        <thead><tr><th>#</th><th>章节</th><th>字数</th><th>占比</th></tr></thead>
+        <tbody>
+        {% for c in result.doc.chapters[:20] %}
+          <tr><td class="num">{{ loop.index }}</td><td>{{ c.title }}</td>
+              <td class="num">{{ "{:,}".format(c.chars) }}</td><td class="num">{{ c.percent }}%</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if result.doc.chapters|length > 20 %}
+      <div class="note">共 {{ result.doc.chapters|length }} 个章节，表格仅列出篇幅最大的前 20 个。</div>
+      {% endif %}
+    </div>
+  </section>
+  {% else %}
+  <div class="mod-empty" id="m-structure-empty">本文档没有可用的多级章节结构，因此未生成结构图。可改选其它模块，或换一份带明确标题层级的文档。</div>
+  {% endif %}
+
+  </div>
+  {% endif %}
+  <!--rc:langcharts-->
+  {% if ropts.show.charts %}
+  <div class="mod-group" data-module="charts" style="order:{{ ropts.order_index.charts }}">
+  <!-- 02 关键词 -->
+  {% if result.keywords.top %}
+  <section class="module" id="m-keywords">
+    <div class="mhead"><span class="mnum">02</span>
+      <div><h2>高频关键词</h2><p class="insight">{{ result.insights.keywords }}</p></div>
+    </div>
+    <div class="chart" id="chart-keywords"></div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="panel">
+        <h3>关键词权重 Top 15</h3>
+        <div class="tw">
+          <table>
+            <thead><tr><th>#</th><th>关键词</th><th>出现次数</th><th>权重</th></tr></thead>
+            <tbody>
+            {% for k in result.keywords.top[:15] %}
+              <tr><td class="num">{{ loop.index }}</td><td>{{ k.word }}</td>
+                  <td class="num">{{ k.count }}</td><td class="num">{{ k.score }}</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>词性构成</h3>
+        <div class="chart short" id="chart-pos" style="border:none;padding:0"></div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- 03 词云 -->
+  {% if result.keywords.cloud %}
+  <section class="module" id="m-cloud">
+    <div class="mhead"><span class="mnum">03</span>
+      <div><h2>词云</h2><p class="insight">字号对应词频，颜色按权重分层，用于快速感知文档语料的重心。</p></div>
+    </div>
+    <div class="chart tall" id="chart-cloud"></div>
+  </section>
+  {% endif %}
+
+  <!-- 04 短语 -->
+  {% if result.phrases.top %}
+  <section class="module" id="m-phrases">
+    <div class="mhead"><span class="mnum">04</span>
+      <div><h2>关键短语</h2><p class="insight">{{ result.insights.phrases }}</p></div>
+    </div>
+    <div class="chart" id="chart-phrases"></div>
+    <div class="panel" style="margin-top:16px">
+      <h3>短语标签</h3>
+      <div class="chips">
+        {% for p in result.phrases.top %}
+          <span class="chip {% if loop.index <= 3 %}a{% elif loop.index <= 8 %}b{% else %}c{% endif %}">{{ p.phrase }} <b>{{ p.count }}</b></span>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- 05 主题 -->
+  {% if result.topics.topics %}
+  <section class="module" id="m-topics">
+    <div class="mhead"><span class="mnum">05</span>
+      <div><h2>主题分布</h2><p class="insight">{{ result.insights.topics }}</p></div>
+    </div>
+    <div class="grid2">
+      <div class="chart" id="chart-topics" style="height:360px"></div>
+      <div class="panel">
+        <h3>主题词簇</h3>
+        {% for t in result.topics.topics %}
+        <div style="margin-bottom:14px">
+          <div style="font-size:13.5px;color:var(--ink)">{{ loop.index }}. {{ t.name }} <span style="color:var(--ink-3);font-size:12px">· {{ t.percent }}%</span></div>
+          <div class="chips" style="margin-top:6px">
+            {% for w in t.words %}<span class="chip">{{ w.word }}</span>{% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- 06 句长与可读性 -->
+  {% if result.readability.hist %}
+  <section class="module" id="m-read">
+    <div class="mhead"><span class="mnum">06</span>
+      <div><h2>句长分布与可读性</h2><p class="insight">{{ result.insights.readability }}</p></div>
+    </div>
+    <div class="grid2">
+      <div class="chart" id="chart-sentlen" style="height:320px"></div>
+      <div class="chart" id="chart-chaplen" style="height:320px"></div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h3>最长句子</h3>
+      {% for s in result.readability.longest %}
+      <div class="quote" style="border-color:var(--accent-4)">
+        <p>{{ s.text }}</p>
+        <div class="from">{{ s.length }} 字</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- 07 实体 -->
+  {% if result.entities.counts %}
+  <section class="module" id="m-entities">
+    <div class="mhead"><span class="mnum">07</span>
+      <div><h2>关键实体</h2><p class="insight">{{ result.insights.entities }}</p></div>
+    </div>
+    <div class="grid2">
+      <div class="chart short" id="chart-entities"></div>
+      <div class="panel">
+        <h3>实体清单</h3>
+        <div class="tw">
+          <table>
+            <thead><tr><th>类型</th><th>实体</th><th>次数</th><th>首次出现</th></tr></thead>
+            <tbody>
+            {% set rows = [("人物", result.entities.persons), ("机构", result.entities.orgs), ("地名", result.entities.places), ("时间", result.entities.times), ("金额/比例", result.entities.amounts)] %}
+            {% for label, group in rows %}
+              {% for e in group[:6] %}
+              <tr><td>{{ label }}</td><td>{{ e.name }}</td><td class="num">{{ e.count }}</td><td>{{ e.chapter or "—" }}</td></tr>
+              {% endfor %}
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- 08 时间线 -->
+  {% if result.timeline.events %}
+  <section class="module" id="m-timeline">
+    <div class="mhead"><span class="mnum">08</span>
+      <div><h2>事件时间线</h2><p class="insight">{{ result.insights.timeline }}</p></div>
+    </div>
+    <div class="timeline">
+      {% for e in result.timeline.events %}
+      <div class="tl-item">
+        <div class="tl-time">{{ e.time }}</div>
+        <div class="tl-text">{{ e.text }}</div>
+        <div class="tl-chapter">{{ e.chapter }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- 09 情感与语气 -->
+  {% if result.sentiment.overall %}
+  <section class="module" id="m-tone">
+    <div class="mhead"><span class="mnum">09</span>
+      <div><h2>情感与语气</h2><p class="insight">{{ result.insights.sentiment }}</p></div>
+    </div>
+    <div class="grid2">
+      <div class="chart" id="chart-gauge" style="height:300px"></div>
+      <div class="chart" id="chart-curve" style="height:300px"></div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="panel">
+        <h3>语气特征</h3>
+        <div class="chips">
+          {% for t in result.sentiment.tone.labels %}<span class="chip d">{{ t }}</span>{% endfor %}
+        </div>
+        <div class="note">感叹号 {{ result.sentiment.tone.exclam }} 处 · 问号 {{ result.sentiment.tone.question }} 处 ·
+          数字密度 {{ result.sentiment.tone.digit_density }}%</div>
+      </div>
+      <div class="panel">
+        <h3>代表性语句</h3>
+        {% for s in result.sentiment.samples.positive %}
+        <div class="quote" style="border-color:var(--accent-2)"><p>{{ s.text }}</p><div class="from">正面 {{ s.score }}</div></div>
+        {% endfor %}
+        {% for s in result.sentiment.samples.negative %}
+        <div class="quote" style="border-color:var(--accent)"><p>{{ s.text }}</p><div class="from">负面 {{ s.score }}</div></div>
+        {% endfor %}
+      </div>
+    </div>
+    {% if result.sentiment.by_chapter and result.sentiment.by_chapter|length > 1 %}
+    <div class="chart short" id="chart-chaptertone" style="margin-top:16px"></div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  </div>
+  {% endif %}
+  <!--rc:excerpt-->
+  {% if ropts.show.evidence %}
+  <div class="mod-group" data-module="evidence" style="order:{{ ropts.order_index.evidence }}">
+  <!-- 10 摘录 -->
+  {% if result.excerpts %}
+  <section class="module" id="m-excerpt">
+    <div class="mhead"><span class="mnum">10</span>
+      <div><h2>代表性原句</h2><p class="insight">按关键词覆盖密度挑选，可用于快速判断文档主旨。</p></div>
+    </div>
+    {% for s in result.excerpts %}
+    <div class="quote"><p>{{ s.text }}</p><div class="from">来自：{{ s.chapter }} · 信息密度 {{ s.score }}</div></div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  </div>
+  {% endif %}
+  {% if result.errors %}
+  <section class="module">
+    <div class="mhead"><span class="mnum">!</span>
+      <div><h2>分析降级提示</h2><p class="insight">以下模块未成功产出结果，其余部分不受影响。</p></div>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>模块</th><th>原因</th></tr></thead>
+      <tbody>{% for e in result.errors %}<tr><td>{{ e.module }}</td><td>{{ e.error }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  {% endif %}
+
+  </div><!--rc:stack-end-->
+
+  <footer>
+    <span>DOCVIZ · 本地文档可视化分析工具 · 规则与统计方法生成</span>
+    <span>{{ result.doc.name }} · {{ result.generated_at }}</span>
+  </footer>
+</div>
+
+{% if echarts_js %}<script>{{ echarts_js|safe }}</script>{% else %}<script src="/static/vendor/echarts.min.js"></script>{% endif %}
+{# 词云由 report.js 自绘 canvas 实现，不再依赖 echarts-wordcloud 插件 #}
+<script id="docviz-data" type="application/json">{{ data_json|safe }}</script>
+<script>{{ render_js|safe }}</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# 扫描件 OCR（可选）
+#
+# 不装也能用：原生 PDF / Word / Markdown 全部正常，只是**图片型 PDF**（扫描件）
+# 会提示"需要 OCR 组件"，而不是静默输出空报告。
+#
+# 装了之后，检测到扫描件会自动 OCR 前 30 页（每页 2–5 秒）。
+#
+# **表格还原需要大模型**：OCR 只能拿到"整行文本"，拿不到单元格坐标
+# （RapidOCR 的 box 是整行外接矩形），所以列名与列关系必须由模型从行文本里读出来。
+# 没配 API Key 时扫描件仍能出文字和要素卡片，但**出不了表格和图**。
+# 体积约 80 MB（onnxruntime 复用，opencv 40 MB + 模型 12 MB）。
+#
+# **opencv 必须 >= 4.10**：4.9 编译时链接 numpy 1.x，
+# 在本项目的 numpy 2.x 环境下 `import cv2` 会直接
+# `ImportError: numpy.core.multiarray failed to import`（实测踩过）。
+rapidocr-onnxruntime>=1.2
+opencv-python-headless>=4.10
+pyclipper>=1.3
+shapely>=2.0

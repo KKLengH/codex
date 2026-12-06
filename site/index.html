@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DOCVIZ · 文档可视化分析工具</title>
+<style>
+:root{
+  --paper:#F7F4EE; --paper-2:#FFFFFF; --ink:#161C22; --ink-2:#3E4854; --ink-3:#7A8590;
+  --line:#E3DCCD; --accent:#B0402F; --accent-2:#1F6F63; --accent-3:#C08A2E; --accent-4:#3B5A80;
+  --serif:"Songti SC","STSong","Source Han Serif SC","Microsoft YaHei",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px 80px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+header.mast{padding:56px 0 30px;border-bottom:3px double var(--ink)}
+.kicker{font-size:12px;letter-spacing:.28em;color:var(--accent);font-weight:700}
+h1{font-family:var(--serif);font-size:40px;line-height:1.25;margin:14px 0 12px;font-weight:700}
+.sub{color:var(--ink-2);font-size:16px;max-width:760px}
+.metaline{margin-top:18px;font-size:12.5px;color:var(--ink-3);display:flex;gap:18px;flex-wrap:wrap}
+.metaline b{color:var(--ink-2);font-weight:600}
+
+h2{font-family:var(--serif);font-size:25px;margin:56px 0 6px;padding-top:22px;
+  border-top:1px solid var(--line);font-weight:700}
+h2 .no{color:var(--accent);font-size:13px;letter-spacing:.2em;display:block;
+  font-family:var(--sans);margin-bottom:6px;font-weight:700}
+h3{font-family:var(--serif);font-size:18px;margin:30px 0 8px;font-weight:700}
+p{margin:10px 0}
+.lead{color:var(--ink-2)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin:22px 0}
+.card{background:var(--paper-2);border:1px solid var(--line);padding:14px 16px;position:relative}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.card .lab{font-size:11.5px;color:var(--ink-3);letter-spacing:.06em}
+.card .val{font-family:var(--serif);font-size:26px;font-weight:700;margin-top:2px}
+.card .note{font-size:11.5px;color:var(--ink-3)}
+
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px;background:var(--paper-2)}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#EFE9DD;font-family:var(--serif);font-weight:700;white-space:nowrap}
+td p{margin:0}
+tr:nth-child(even) td{background:#FBFAF6}
+
+.box{background:var(--paper-2);border:1px solid var(--line);border-left:3px solid var(--accent);
+  padding:14px 18px;margin:18px 0}
+.box.warn{border-left-color:var(--accent-3)}
+.box.good{border-left-color:var(--accent-2)}
+.box .t{font-family:var(--serif);font-weight:700;margin-bottom:4px}
+
+ol.chain{counter-reset:s;list-style:none;padding:0;margin:16px 0}
+ol.chain li{counter-increment:s;position:relative;padding:8px 0 8px 44px;border-bottom:1px dashed var(--line)}
+ol.chain li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:8px;
+  font-family:var(--serif);font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.05em}
+ol.chain li b{font-family:var(--serif)}
+
+code{background:#EFE9DD;padding:1px 6px;font-size:12.5px;
+  font-family:"Cascadia Mono",Consolas,monospace;border-radius:2px}
+pre{background:#EFE9DD;padding:12px 14px;overflow-x:auto;font-size:12.5px;line-height:1.7;
+  font-family:"Cascadia Mono",Consolas,monospace}
+pre code{background:none;padding:0}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}h1{font-size:30px}}
+
+.pill{display:inline-block;font-size:11.5px;padding:1px 9px;border:1px solid var(--accent);
+  color:var(--accent);border-radius:2px;margin-right:6px}
+.pill.g{border-color:var(--accent-2);color:var(--accent-2)}
+.pill.y{border-color:var(--accent-3);color:var(--accent-3)}
+
+footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);
+  font-size:12.5px;color:var(--ink-3)}
+.small{font-size:12.5px;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <div class="kicker">DOCVIZ · 文档可视化分析</div>
+  <h1>从一份文档，反推出该画哪些图</h1>
+  <p class="sub">上传一份 PDF / Word / Markdown，<b>不需要先准备任何结构化数据表</b>。
+     有表格就从表格还原记录，没有表格就把句子本身当记录、把语言标注当维度；
+     系统再从这些自己还原出的记录集上试跑七种分析视角，
+     只把显著性达标的结论画成图——<b>分析维度、指标口径与图表类型全部由文档内容反推得出</b>。
+     产出一份可独立打开的单文件 HTML 报告，全程不依赖大语言模型。</p>
+  <div class="metaline">
+    <span><b>工具站点</b> <a href="http://127.0.0.1:8770">127.0.0.1:8770</a>（上传与分析）</span>
+    <span><b>项目目录</b> <code>D:\workbuddy-数据可视化</code></span>
+    <span><b>运行时</b> Python 3.13 + venv</span>
+  </div>
+</header>
+
+<h2><span class="no">00</span>现在的报告在做什么</h2>
+
+<p class="lead"><b>它不再是一份"文档形态测量报告"，而是先读懂文档、再决定该画什么图的分析报告。</b>
+输入仍然只是一份 PDF / Word / Markdown，<b>不需要你先准备任何 Excel</b>。
+系统从正文里自己还原出"每行一条记录、每列一个维度"的结构化事实，然后在这些事实上
+试跑七种分析视角，只把<b>显著性达标、值得说</b>的结论画成图，并附带口径说明与支撑数据表。</p>
+
+<div class="cards">
+  <div class="card"><div class="lab">名单型样本</div><div class="val">10 张图</div><div class="note">60 条立项记录反推出的结论</div></div>
+  <div class="card"><div class="lab">叙述型样本</div><div class="val">3 张图</div><div class="note">事实不足，自动少出图</div></div>
+  <div class="card"><div class="lab">记录集还原</div><div class="val">60 条</div><div class="note">从 Markdown / Word / PDF 正文里自己抽的</div></div>
+  <div class="card"><div class="lab">三格式一致</div><div class="val">md = docx = pdf</div><div class="note">同一份文档换格式，图表结论相同</div></div>
+  <div class="card"><div class="lab">命名样本</div><div class="val">0.43 秒</div><div class="note">3.5 万字 PDF 约 4.5 秒</div></div>
+  <div class="card"><div class="lab">不达标就不出图</div><div class="val">0 张空图</div><div class="note">显著性阈值以下直接丢弃</div></div>
+</div>
+
+<p>以 <code>tests/sample_list.md</code>（一份《2021—2025 年高校哲社项目立项名单（节选）》，
+60 条记录、9 个字段、正文是一段 Markdown 表格）为样本，系统自动发现的结论是：</p>
+
+<table>
+<tr><th style="width:60px">#</th><th style="width:190px">结论（自动生成）</th><th style="width:96px">图表类型</th><th>显著性</th></tr>
+<tr><td>01</td><td>各高校的经费(万元)对比</td><td>纵向条形</td><td>强 · 1.00</td></tr>
+<tr><td>02</td><td>各省份的经费(万元)对比</td><td>纵向条形</td><td>强 · 1.00</td></tr>
+<tr><td>03</td><td>经费(万元)分布形态</td><td>直方图</td><td>强 · 0.98</td></tr>
+<tr><td>04</td><td>年份趋势</td><td>折线</td><td>强 · 0.75</td></tr>
+<tr><td>05</td><td>项目类别构成</td><td>环形</td><td>强 · 0.63</td></tr>
+<tr><td>06</td><td>学科门类 × 项目类别 交叉分布</td><td>热力图</td><td>强 · 0.61</td></tr>
+<tr><td>07</td><td>院校层级构成</td><td>环形</td><td>强 · 0.58</td></tr>
+<tr><td>08</td><td>学科门类构成</td><td>环形</td><td>强 · 0.57</td></tr>
+<tr><td>09</td><td>院校层级 × 学科门类 交叉分布</td><td>热力图</td><td>强 · 0.56</td></tr>
+<tr><td>10</td><td>关键词共现网络</td><td>关系图</td><td>强 · 0.71</td></tr>
+</table>
+
+<p class="small">换成叙述型样本 <code>tests/sample.md</code>（没有表格、正文里只有零散事实），
+同一套逻辑只产出 3 条结论——<b>它会自己判断"这份文档支撑不了更多图"</b>，
+而不是硬凑满一屏图表。</p>
+
+<div class="box">
+  <div class="t">打开示例报告</div>
+  <p><a href="../outputs/sample_list-分析报告-20261022-193505.html">名单型样本报告（结论驱动，10 张自动发现的图）</a> ·
+     <a href="../outputs/sample-分析报告-20261022-192951.html">叙述型样本报告（仅 3 条结论）</a> ·
+     <a href="../outputs/big-分析报告-20261022-193050.html">大文件压测报告（3.5 万字 / 144 章节）</a></p>
+  <p class="small">报告是自包含单文件，ECharts 已内联，断网、复制到任意电脑上双击都能看。</p>
+</div>
+
+<h2><span class="no">01</span>本质差异：图表是"结论的图形化"，不是"模板的填充"</h2>
+
+<div class="grid2">
+<div>
+<h3>旧做法（模板驱动）</h3>
+<ul>
+  <li>先定死 12 个图表槽位：章节结构、关键词、词云、短语、主题、句长……</li>
+  <li>再算指标往里填。<b>指标清单写在代码里，与文档内容无关</b>。</li>
+  <li>换一份文档，<b>图表数量与种类完全一样</b>，只是数据不同。</li>
+  <li>文档里没有的东西也得画：纯叙述文档照样出一张"主题分布环形图"，
+      哪怕主题权重是词权重的机械分配，没有事实含量。</li>
+</ul>
+</div>
+<div>
+<h3>现在的做法（结论驱动）</h3>
+<ul>
+  <li>先从正文里挖出结构化事实（记录集），<b>维度是文档给的</b>。</li>
+  <li>再在事实上试跑七种分析视角，给每个候选结论打<b>显著性分</b>。</li>
+  <li>不达标的直接丢弃，<b>报告里不出现凑数图与空图</b>。</li>
+  <li>由结论意图 × 数据形态 × 类别基数<b>反推图表类型</b>，
+      每张图下面写明"为什么用这张图"和统计口径。</li>
+</ul>
+</div>
+</div>
+
+<h3>完整推导链条：文档 → 图表</h3>
+<ol class="chain">
+  <li><b>内容解析</b>：魔数判格式 → 抽正文（PDF 取文本块与字号、DOCX 按 XML 顺序、MD 剥语法）→
+      <b>保留表格的行列结构</b>、还原章节层级、剔除页眉页脚。</li>
+  <li><b>事实层 · 四条通道并行</b>，产出统一的"记录集"（列＝维度，行＝记录）：
+      <br>
+      ① <b>显式表格</b> —— Word/MD 的真表格、PDF 的框线表格（PyMuPDF <code>find_tables</code>，无框线时退回文本对齐策略）；
+      ② <b>竖线对齐文本重建</b> —— PDF 导出后框线丢失，只要还留着 <code>|</code> 就按"连续且列数一致"还原成表；
+      ③ <b>叙述句三元组</b> —— 从"主体 + 指标 + 数值"句式里抽事实（如"清华大学获批 12 项"），
+      主体优先用已识别的机构/地名/人名，没有实体时按边界字切出名词片段；
+      ④ <b>文本原生记录集</b> —— 文档通篇没有表格时的兜底通道：把每个句子当一条记录、
+      把 NLP 标注当维度列，重建出"句子画像 / 实体提及 / 事件时间线"三张宽表（详见第 02 节）。</li>
+  <li><b>维度画像</b>：给每一列判定数据形态 —— 类别 / 数值 / 时间 / 标识。
+      <code>序号</code>判为标识列（不参与求和），<code>年份</code>判为时间列，
+      唯一值占比过高的列（如项目名称）判为"太碎，不作维度"。</li>
+  <li><b>度量列选择</b>：不能简单取第一个数值列（那可能是行号）。按列名语义挑"经费/金额/数量…"，
+      否则取最右侧数值列；<b>并把所有数值限定在同一量纲内</b>，绝不把"项"和"万元"混在一起求均值。</li>
+  <li><b>结论层 · 七种分析视角</b>逐个试跑并打分：
+      <br>
+      构成（归一化熵 + 首位占比）· 排名（首位/末位倍数）· 趋势（首尾变化 + 是否单调 + 峰值位置）·
+      交叉（卡方归一化 + 条件占比最大偏离）· 分布（分箱峰值 + 变异系数 + 偏度）·
+      集中度（贡献 50% 所需的类别占比）· 关联（同句共现词对）。
+      每个视角都有<b>硬门槛</b>：样本量不足、分布过于均匀、每类样本太少、列本身是标识列，直接不出图。</li>
+  <li><b>同维度去重与择优</b>：同一个维度不会既出构成又出排名又出帕累托。
+      按<b>类别基数</b>决定选型：类别少（≤8）优先环形图读占比，类别多优先横向条形读次序；
+      显著性弱的候选直接出局；交叉图信息密度高但可读性重，全篇最多留 2 张。</li>
+  <li><b>表达层 · 图表类型匹配</b>：后端只输出"画什么"的规格（类型 / 类目 / 序列 / 单位），
+      前端按类型分派渲染器，因此新增图表类型不需要改模板；主题色、字体、交互由前端统一施加。</li>
+</ol>
+
+<h3>图表选型规则（已实现）</h3>
+<table>
+<tr><th style="width:120px">结论类型</th><th style="width:230px">触发条件</th><th>图表</th><th>为什么这样选</th></tr>
+<tr><td>构成分析</td><td>类别 3–14 且存在集中度</td><td>环形图 donut</td><td>同时读出各扇区占比与整体构成</td></tr>
+<tr><td>排名对比</td><td>类别 ≥4，首末倍数 ≥2</td><td>横向条形 bar-h</td><td>名称长、降序排列，长短一目了然</td></tr>
+<tr><td>时间趋势</td><td>时间维度 ≥3 个时点</td><td>折线（带面积）line</td><td>有序横轴 + 关注变化方向</td></tr>
+<tr><td>交叉分析</td><td>两类别维度列联，卡方达标</td><td>热力图 heatmap</td><td>色深表达单元格密度，比堆叠柱易定位异常格</td></tr>
+<tr><td>分布形态</td><td>数值样本 ≥15</td><td>直方图 histogram</td><td>等宽分箱，看峰值、偏态与离群</td></tr>
+<tr><td>集中度</td><td>类别 5–15 且 ≤45% 类别贡献一半</td><td>帕累托 pareto</td><td>柱 + 累计折线双轴，表达头部贡献</td></tr>
+<tr><td>分组对比</td><td>组均值差异 ≥1.8 倍且每组 ≥2 样本</td><td>纵向条形 bar-v</td><td>类别名短，直接比高低</td></tr>
+<tr><td>关联网络</td><td>共现词对 ≥8 且已剔除切词伪影</td><td>关系图 graph</td><td>表达议题簇而非量级</td></tr>
+</table>
+
+<h2><span class="no">02</span>纯文本怎么办：文档没有表格，图从哪里来</h2>
+
+<p>这是最需要说清楚的一节。<b>如果一份文档通篇是散装叙述文字、没有一张表，
+能还原的"记录"就少，图自然也少</b>——这不是图表模板不够，而是事实层没有输入。
+面对纯文本，业界并不是靠"更多模板"解决，而是靠一条完整的<b>文本→数据</b>转化链。</p>
+
+<h3>主流处理办法：五个层次，越往上越"懂内容"</h3>
+<table>
+<tr><th style="width:104px">层次</th><th style="width:230px">做法</th><th>能出什么图</th><th style="width:190px">局限</th></tr>
+<tr><td><b>① 表层计量</b></td><td>字数、段落、句长、词频、TF-IDF / TextRank 关键词</td>
+    <td>词云、词频条形、句长直方图、章节篇幅占比</td>
+    <td>只有"出现了多少次"，没有语义，回答不了"说明了什么"</td></tr>
+<tr><td><b>② 无监督语义结构</b></td><td>主题模型（LDA / NMF / BERTopic）、词向量聚类、UMAP 降维</td>
+    <td>主题占比环图、主题—词条形、主题随位置演化流图、语义地图散点</td>
+    <td>主题个数与命名需人工判断，主题本身不可解释成"结论"</td></tr>
+<tr><td><b>③ 信息抽取</b></td><td>命名实体识别、关系/三元组抽取（OpenIE）、<b>数值—实体绑定</b>、事件抽取</td>
+    <td>实体频次排名、实体类型构成、实体共现网络、事件时间线</td>
+    <td>规则法召回有限，统计法需要标注语料</td></tr>
+<tr><td><b>④ 篇章结构分析</b></td><td>论述功能分类（论点/数据/例证/对策/结论）、方面级情感、叙事弧线</td>
+    <td>功能构成、章节×功能热力、情感随进度折线、方面情感对比</td>
+    <td>分类体系依赖领域，需要自定义规则或微调模型</td></tr>
+<tr><td><b>⑤ LLM 结构化</b></td><td>给大模型定 schema，让它把散文输出成 JSON 记录表</td>
+    <td>任意表格能支撑的图</td>
+    <td>需要联网或本地模型，结果需要校验，不适合默认依赖</td></tr>
+</table>
+
+<div class="box">
+  <div class="t">一句话概括主流思路</div>
+  <p>不是"先有数据再选图表"，而是<b>先把文本变成数据</b>：
+  切分语言单元 → 给每个单元打上可枚举的标签 → 标签就是维度列、单元就是记录行
+  → 之后所有分析视角与普通表格完全一致。这就是所谓的 <b>text-as-data</b>。</p>
+</div>
+
+<h3>本工具的做法：新增"通道 D · 文本原生记录集"</h3>
+<p>前三条通道都依赖原文里"已经成形"的结构（表格、竖线、清单）。通道 D 不依赖任何结构，
+直接<b>把每个句子当成一条记录，把每一个 NLP 标注当成一个维度列</b>，凭空重建出宽表：</p>
+
+<table>
+<tr><th style="width:150px">重建出的表</th><th style="width:110px">一行 =</th><th>维度列</th><th>能支撑的视角</th></tr>
+<tr><td><b>句子画像</b><br><span class="small">text-units</span></td><td>一个句子</td>
+    <td>所在章节 · 论述功能 · 情感 · 情感分 · 主导主题 · 是否数据句 · 信息密度 · 阅读进度</td>
+    <td>主题构成、功能构成、章节×主题交叉、情感随进度变化、信息密度分布</td></tr>
+<tr><td><b>实体提及</b><br><span class="small">text-entities</span></td><td>一次提及</td>
+    <td>实体 · 实体类型 · 情感 · 所在章节 · 阅读进度</td>
+    <td>实体排名、实体类型构成、实体×章节交叉</td></tr>
+<tr><td><b>事件时间线</b><br><span class="small">text-events</span></td><td>一个事件</td>
+    <td>时期 · 主体 · 事件类别 · 所在章节</td>
+    <td>事件趋势、事件类别构成、主体排名</td></tr>
+</table>
+
+<p class="small">标注来源：论述功能由规则句类（问题/结论/对策/例证/转折/事实）判定；
+情感复用报告"情感与语气"同一套词典与否定、程度副词规则；
+主导主题由主题聚类结果对段落打分取最高；信息密度 = 句中命中关键词的权重之和。</p>
+
+<h3>实测：同一份纯叙述文档的前后对比</h3>
+<div class="cards">
+  <div class="card"><div class="lab">改之前 · 记录数</div><div class="val">12</div>
+    <div class="note">只能从"数字+量词"句里抽三元组</div></div>
+  <div class="card"><div class="lab">改之前 · 自动结论</div><div class="val">3</div>
+    <div class="note">指标构成 / 交叉 / 共现网络</div></div>
+  <div class="card"><div class="lab">改之后 · 记录数</div><div class="val">41+18</div>
+    <div class="note">句子画像 41 行 + 实体提及 18 行</div></div>
+  <div class="card"><div class="lab">改之后 · 自动结论</div><div class="val">10</div>
+    <div class="note">新增主题/功能/情感/密度等视角</div></div>
+</div>
+
+<h3>顺带修掉的三个"伪图表"陷阱</h3>
+<ol class="chain">
+  <li><b>派生列交叉</b>：「情感」与「情感分」是同一信息的两种写法，列联卡方必然极大，
+      但那是同义反复不是发现。现在会先做<b>函数依赖检测</b>：若一列能唯一决定另一列，直接不出交叉图
+      （同时也正确排除了「实体 × 实体类型」这类必然对应的组合）。</li>
+  <li><b>分桶标签被当数值</b>：「0-10%」这种进度标签会被宽容的数值解析解成 0，
+      进而生成"进度分布"这种无意义图。现在<b>严格数值判定</b>只认纯数字与百分比；
+      进度桶另判为<b>有序维度</b>——不出构成图，只当轴用，于是得到"情感随阅读位置变化"的叙事弧线。</li>
+  <li><b>求和 vs 均值</b>：情感分、密度这类度量，各组样本数不同时求和比的是篇幅不是水平。
+      趋势与对比视角现在一律<b>取均值</b>，并要求每组样本数足够，否则不出图。</li>
+</ol>
+
+<h3>原文没有数字，不等于不可量化：五档证据等级</h3>
+<p>这是最容易被说窄的一点。定性描述里其实藏着大量<b>可复算、可推导</b>的信息，
+关键不是"有没有数字"，而是<b>这个数字能不能被人重新算出来</b>。因此系统给每个数值标证据等级：</p>
+<table>
+<tr><th style="width:96px">等级</th><th style="width:180px">来源</th><th>例子</th><th style="width:150px">能比较什么</th><th style="width:120px">可信度</th></tr>
+<tr><td><b>T1 字面数值</b></td><td>原文写了数字</td><td>"获批 86.5 亿元""共 735 个洞窟"</td>
+    <td>任何统计：求和、均值、占比、分布</td><td>高</td></tr>
+<tr><td><b>T2 可计数</b></td><td>数出来的</td><td>某实体被提及 12 次、某类事件 5 起、某句信息密度 2.4</td>
+    <td>频次、排序、共现、时序</td><td>高（任何人重数一致）</td></tr>
+<tr><td><b>T3 序数编码</b></td><td>定性词映射刻度</td><td>"显著提升"→ +3、"有所改善"→ +2、"明显下降"→ −2</td>
+    <td><b>只比方向与强弱次序</b>，不可作差求和</td><td>中（规则可能误判）</td></tr>
+<tr><td><b>T4 模糊量词</b></td><td>区间估计</td><td>"大部分""绝大多数""少数"→ 给出区间而非点值</td>
+    <td>只能看区间是否重叠</td><td>低</td></tr>
+<tr><td><b>T5 无依据</b></td><td>凭空生成</td><td>原文没提过具体数额，模型却给出"5000 万元"</td>
+    <td>——</td><td><b>禁止</b></td></tr>
+</table>
+
+<div class="box good">
+  <div class="t">T1–T4 的共同判据：可追溯 + 不确定性可见</div>
+  <p>T2 能重数、T3 的映射规则公开、T4 给区间不给点 —— 它们都满足"换个人用同一套规则能得到同样结果"。
+  <b>T5 违反的正是这一条，所以它必须被挡在门外。</b>
+  系统的做法是：所有由 T3/T4 产生的图，都会在标题旁打上<b>「推导刻度」</b>徽章，
+  并在口径说明里写清映射规则，绝不让读者把它当成实测值。</p>
+</div>
+
+<p><b>已实现的 T3 通道（语义标度）</b>：从"本年度项目立项数量显著增长""青年人才流失较大"这类句子里，
+解出<b>方面 × 方向 × 强度</b>，编码成 −3…+3 的序数刻度，再用<b>以零为轴的双向条形图</b>呈现——
+一眼看出哪些方面被正面评价、哪些被负面评价、评价强度如何。
+代码里特别排除了「程度词」「方向」作为分组维度，因为那是在复述编码规则本身，不是发现。</p>
+
+<h3>泛化性验证：拿一份系统从未见过的真实文档测过</h3>
+<p>上面的数字全部来自项目内部的测试样本，这有个天然风险：<b>规则会不会只是"记住了样例"</b>。
+所以另取了一份<b>系统开发中从未见过、领域完全不同</b>的真实文档
+（中文维基百科"敦煌市"条目：历史沿革 + 地理气候 + 文化遗产，含公元前纪年）重跑，
+结果如下——顺带暴露了三个真实的泛化缺口，都已修掉：</p>
+<table>
+<tr><th style="width:170px">暴露的缺口</th><th>原因</th><th>修法</th></tr>
+<tr><td>数量实体<b>全空</b></td><td>单位表是按"项/个/家/万元"写的，
+    遇到"1139 米""39.9 毫米""4.5 万平方米"全部漏抽</td>
+    <td>单位表改为<b>语言通用</b>四组：货币 / 计数 / 物理量与面积 / 比例，
+    并支持"万/亿"数量级换算（"100 万人"= 1000000 人，不会记成 100）</td></tr>
+<tr><td>机构实体里混进<b>整句</b></td><td>词性标注把"这里成为统辖西域的军政中心"整句判为机构名</td>
+    <td>加代词/动词屏蔽词表，并要求机构名以机构后缀收尾</td></tr>
+<tr><td>时间线<b>抽不出事件</b></td><td>时间正则只认 1900–2099 年，
+    "前 111 年""366 年""元鼎六年"全部失配</td>
+    <td>改为任意纪年（含公元前）与年号纪年；事件类别从"政策/成果/会议/项目"
+    这种<b>领域词表</b>换成"建置沿革 / 营造工程 / 冲突变动 / 认定收录 / 规模指标"的通用语义类</td></tr>
+</table>
+<p class="small">修复后这份未见文档：记录集 2 张 → 4 张（新增实体提及、事件时间线），
+可计量事实 5 条 → 10 条，自动结论 10 条；
+原叙述型与名单型样本<b>均无退化</b>。事件抽取样例：公元前111年·敦煌·建置与沿革，
+366年·莫高窟·营造与工程，1900年·认定与收录。</p>
+
+<div class="box warn">
+  <div class="t">诚实的边界</div>
+  <p>纯文本通道能告诉你"文档在哪些章节讲哪些主题、用什么语气、哪些句子带数据、密度如何分布"，
+  这些都是<b>从内容里提炼出来的真实统计</b>。
+  但它<b>不能凭空造出原文没有的数字</b>：如果全文从未出现可计量的数值，
+  就不会有"经费对比""数量趋势"这类图——那需要原文有数据，或者由 LLM 抽取并经人工校验。
+  <b>没有就是没有，报告宁可少出图，也不画凑数图。</b></p>
+</div>
+
+<h2><span class="no">03</span>与那篇公众号文章的对比</h2>
+
+<div class="box warn">
+  <div class="t">前提：那篇文章的真实方法我拿不到</div>
+  <p>页面正文是"扫码加老师领取分析报告 PDF"的引流内容，<b>真实报告未公开</b>。
+  可见的只有五个模块标题：
+  <span class="pill y">【1】项目来源与类别构成</span><span class="pill y">【2】学科门类分布</span>
+  <span class="pill y">【3】省域分布</span><span class="pill y">【4】高校表现与院校层级</span>
+  <span class="pill y">【5】选题热点分析</span></p>
+  <p>关于它<b>怎么拿到数据</b>的部分属于推断；关于它<b>统计什么口径</b>的部分，
+  从模块名可以确定地反推出来。</p>
+</div>
+
+<h3>变化在哪：口径现在对上了，获取方式才是真正的差别</h3>
+<table>
+<tr><th style="width:130px">维度</th><th style="width:38%">那篇文章</th><th style="width:38%">本工具现在</th><th>同/异</th></tr>
+<tr><td>分析对象</td><td>立项名单（每行一条项目记录）</td><td>任意文档；<b>遇到名单型文档时自己还原出同样的记录集</b></td><td>名单场景相同</td></tr>
+<tr><td>统计口径</td><td>按字段分组计数/求和 → 占比</td><td>完全相同（按维度分组，对度量列求和 → 占比）</td><td><b>相同</b></td></tr>
+<tr><td>核心运算</td><td>分组聚合 → 排序 → 占比</td><td>分组聚合 → 显著性检验 → 排序 → 占比</td><td><b>相同，还多一道显著性筛选</b></td></tr>
+<tr><td>呈现范式</td><td>类别构成 / 学科分布 / 省域分布 / 院校层级 / 选题热点</td><td>构成、排名、趋势、交叉、分布、集中度、共现</td><td><b>相同，且维度是自动发现的</b></td></tr>
+<tr><td>数据从哪来</td><td>已有结构化名单（很可能先做了 Excel/数据库）</td><td><b>从文档正文里自己抽</b>（表格 / 竖线文本 / 句式三元组）</td><td><b>根本不同</b></td></tr>
+<tr><td>失败模式</td><td>名单质量决定一切</td><td>文档里没有可计量事实时会明确说"出不了图"，而不是画一张空的</td><td>本工具更保守</td></tr>
+</table>
+
+<div class="box good">
+  <div class="t">结论</div>
+  <p>在你提供的名单型文档上，<b>分析深度和口径已经可以对标那篇文章</b>：
+  学科门类、省域、高校、院校层级、项目类别都会被自动识别成维度并出图，
+  还额外给了交叉分析与显著性筛选。</p>
+  <p>剩下的本质差异只有一条：<b>结构化数据是系统从文档里挖出来的，不是用户导入的</b>。
+  这带来一个诚实的代价——如果文档里本来就是散装的、没成表的文字，
+  能还原出的记录就少，出的图也就少（叙述型样本只有 3 张）。
+  公众号那篇文章如果拿到的是一份规整的名单表，它当然能做得更细。</p>
+</div>
+
+<h2><span class="no">04</span>性质界定：现在算不算数据分析</h2>
+
+<p><b>一份报告里其实有两种性质不同的东西，论文里应该分开表述：</b></p>
+
+<div class="grid2">
+<div>
+<h3>A. 事实层与结论层 —— 这部分是真数据分析</h3>
+<ul>
+  <li>输入虽是文档，但系统已把它还原成<b>结构化记录集</b>（记录 / 字段 / 主键意义上的"表"）。</li>
+  <li>有分组聚合、交叉列联、卡方检验、变异系数与偏度——<b>标准描述统计 + 轻度假设检验</b>。</li>
+  <li>口径明确可复核：报告每张图都写明分组方式、度量列、量纲、样本量。</li>
+  <li><b>论文写法</b>："对文档中抽取的 N 条记录按字段分组统计，结果显示……"。</li>
+</ul>
+</div>
+<div>
+<h3>B. 语言形态层 —— 这部分是文本计量</h3>
+<ul>
+  <li>词频、词性、句长、TTR、可读性、情感词典打分——<b>语料库计量与内容分析的词频分支</b>。</li>
+  <li>输入是纯文本，无记录无字段，没有抽样与置信区间。</li>
+  <li>结论只对这一份文档成立，不可外推到"该领域"。</li>
+  <li><b>论文写法</b>："对语料进行描述性统计"，不要写"数据分析表明"。</li>
+</ul>
+</div>
+</div>
+
+<div class="box">
+  <div class="t">一句话</div>
+  <p>改造之后，这个工具<b>从"文本计量器"变成了"文档分析器"</b>：
+  只要文档里存在可计量的结构，它就能产出真正的描述统计与交叉分析；
+  文本计量退为辅助的文体刻画。<b>但它仍然不是推断性统计</b>——
+  没有抽样设计、没有 p 值驱动的假设检验、结论不可外推到总体。</p>
+</div>
+<h2><span class="no">05</span>论文可用性：图表能直接用吗</h2>
+
+<p><b>不能直接插。</b>报告里的图是 Canvas 位图（ECharts 默认 canvas 渲染器 + 自绘词云），
+放大到印刷尺寸会模糊，且不满足期刊对矢量图的要求。但报告已经内置了三种导出通道，
+在报告页顶部的工具栏里：</p>
+
+<table>
+<tr><th style="width:190px">导出方式</th><th style="width:110px">格式</th><th>适用场景与用法</th></tr>
+<tr><td><b>导出矢量 SVG</b><br><span class="pill g">推荐</span></td><td>SVG（全部图表，含自动发现的动态图）</td>
+    <td>每张图用 SVG 渲染器重绘后导出，可无损缩放。用 Illustrator / Inkscape 打开，
+    或在 Word/LaTeX 中直接插入（LaTeX 可用 <code>\includesvg</code>）。
+    <b>需要 EPS/PDF 时，用 Inkscape 另存即可</b>。</td></tr>
+<tr><td><b>导出数据表 CSV</b><br><span class="pill g">最规范</span></td><td>CSV（UTF-8 BOM）</td>
+    <td>把<b>自动发现的每条结论（结论句、显著性、统计口径）及其支撑数据表</b>，连同概览指标、章节篇幅、关键词、短语、主题、实体、分章节句长与语气，全部导出成表格。
+    <b>期刊最认可的做法是用这份数据在自己论文的图表模板里重画</b>，字体、字号、线宽全部可控。</td></tr>
+<tr><td><b>导出图表 PNG</b></td><td>PNG（2 倍像素）</td>
+    <td>约 1350×730 px，投屏幕展示、PPT、预印本够用；<b>印刷 300 dpi 不够</b>，仅作备选。</td></tr>
+<tr><td>打印 / 存为 PDF</td><td>PDF</td><td>浏览器打印，适合整份报告存档与传阅，不适合抠出单张图。</td></tr>
+<tr><td>导出数据 JSON</td><td>JSON</td><td>完整原始结果，供二次处理或自己画图。</td></tr>
+</table>
+
+<div class="box warn">
+  <div class="t">两个限制，提前说清楚</div>
+  <p><b>1. 词云是位图，没有矢量版。</b>它是我自绘的 canvas（不依赖 echarts-wordcloud 插件），
+  导出 SVG 时会自动附带一张高分辨率 PNG。若论文需要矢量词云，建议改用"关键词频次表"
+  （CSV 里就有）或直接用条形图替代——学术写作里词云本身也常被审稿人认为信息密度低。</p>
+  <p><b>2. 配色是为屏幕阅读设计的。</b>纸白底 + 朱砂/松石/赭石/靛蓝这套"纸墨"配色在屏幕上好看，
+  但转灰度印刷时几个色的明度接近，可能区分度不足。用 SVG 导出后建议按期刊要求改色，
+  或直接用 CSV 重画。</p>
+</div>
+
+<h2><span class="no">06</span>要不要加 LLM：已经加了，但只让它做半程</h2>
+
+<p>推荐做，但有一个前提必须守住：<b>LLM 只负责"抽取与归一"，统计、显著性检验、
+图表选型仍然留在本地</b>。理由很直接——统计口径一旦交给模型，结果就不可复核；
+而抽取错了，只是记录质量下降，且可以用"原文定位"查出来。</p>
+
+<div class="box">
+  <div class="t">已经落地并默认启用：结果如下</div>
+  <p>下面这套方案已经实现，<code>config.json</code> 里可关。开发集 20 份实测：
+  <b>召回 0.91 → 1.00，主体 0.89 → 0.96</b>（留出集 11 份：0.83 → 1.00 / 0.83 → 0.93），
+  而<b>数值忠实性始终保持 1.00</b>——模型给出的数字若在原文找不到，该条整条丢弃，
+  所以"加了模型"并没有换来编数字。</p>
+  <p>成本：1.5 千字文档约 ¥0.01；186 页财报 205 次调用、约 ¥0.39。
+  报告顶部显示本次实际消耗的 token 与金额，以及<b>模型读到了正文的多少</b>
+  （抽取有字符预算，超预算时会明确说"末尾 N 字没有送模型"）。</p>
+</div>
+
+<h3>它具体补什么短板</h3>
+<table>
+<tr><th style="width:150px">现在的短板</th><th>LLM 补位</th><th style="width:150px">为什么不靠规则硬做</th></tr>
+<tr><td><b>实体归一与消歧</b></td><td>"浙大 / 浙江大学 / 浙江大学的" 归一到同一实体；同名不同实体拆分</td>
+    <td>别名无穷尽，规则只能覆盖见过的写法</td></tr>
+  <tr><td>隐含主语补全</td><td>跨句指代消解，"该校当年获批 12 项"里的主语是谁</td>
+    <td>需要篇章级理解，规则做不了</td></tr>
+  <tr><td>非数字事实抽取</td><td>"中标""通过验收""达成合作"这类事件抽成记录行</td>
+    <td>事件类型随领域变化，穷举不完</td></tr>
+  <tr><td>方面—观点对（T3）</td><td>抽 (方面, 方向, 强度) 三元组，如 (青年人才, 下降, 2)</td>
+    <td>方面与观点的绑定靠句法很难判准</td></tr>
+  <tr><td>模糊量词（T4）</td><td>把"大部分/少数"映射成区间，并声明这是区间不是点值</td>
+    <td>区间边界本身有主观性</td></tr>
+<tr><td>维度可用性判断</td><td>判断哪些字段能当维度、量纲是否一致</td>
+    <td>需要语义理解，目前靠列名与取值分布猜</td></tr>
+</table>
+
+<div class="box warn">
+  <div class="t">LLM 补不了的：原文没有依据的数，它也不该有</div>
+  <p>LLM 可以合法地做 T1（抄字面数字）、T2（按你给的规则数）、T4（把"大部分"映射成区间），
+  但<b>绝不能凭空生成 T5</b>——原文毫无依据的"经费 5000 万元"是幻觉，比留白更危险。
+  所以抽取结果必须满足两点才入库：<b>① 每条记录能定位到原文片段；
+  ② 数值必须能从该片段的字面内容推出，不允许跨句推算或补全。</b></p>
+</div>
+
+<h3>具体怎么做（分三步落地）</h3>
+<ol class="chain">
+  <li><b>Schema 化输出</b>：让模型按固定 JSON schema 输出记录数组，
+      字段固定为 <code>subject / metric / value / unit / period / evidence</code>，
+      其中 <code>evidence</code> 是原文片段。按章节分块调用，控制单次输入长度，
+      结果与本地规则通道<b>合并去重</b>（同一事实取置信度高者）。</li>
+  <li><b>本地校验层</b>（这一步是关键，不能省）：
+      ① <code>evidence</code> 必须能在原文中精确匹配到，匹配不上就丢弃；
+      ② <code>value</code> 必须在该 evidence 片段里字面出现，否则丢弃；
+      ③ 量纲自动归一（万/亿换算）并归入同一单位；
+      ④ 置信度低于阈值的结果标记为"待确认"，报告中单独列出而非混入结论。</li>
+  <li><b>只扩事实层，不碰结论层</b>：抽取结果并入 <code>RecordSet</code> 之后，
+      仍然走现有的七视角试跑与显著性打分。这样无论有没有开 LLM，
+      <b>出图逻辑与统计口径完全相同</b>，LLM 只是让"记录更多、字段更准"。</li>
+</ol>
+
+<h3>需要训练数据吗</h3>
+<p><b>不需要。</b>用的是现成通用大模型 + prompt（可加 2–3 个 few-shot 示例），
+零样本即可工作——这正是它相对"训练专用抽取模型"的最大优势。</p>
+<div class="grid2">
+  <div class="box">
+    <div class="t">需要的是评估集，不是训练集</div>
+    <p>准备 <b>20–50 份覆盖不同体裁</b>的文档，人工标注其中应抽出的记录，
+    作为回归测试集，度量精确率 / 召回率，每次改 prompt 或换模型就跑一遍。
+    这个量级人工可完成，且是判断"能不能上线"的唯一依据。</p>
+  </div>
+  <div class="box warn">
+    <div class="t">什么时候才需要训练</div>
+    <p>只有当你要<b>离线部署小模型</b>（成本、隐私、无网环境）时，
+    才需要微调专用抽取模型——那时再准备数千条标注语料。
+    在能用通用模型的前提下，fine-tune 是不划算的。</p>
+  </div>
+</div>
+
+<h2><span class="no">07</span>文件位置与打开方式</h2>
+
+<table>
+<tr><th style="width:290px">文件</th><th>作用</th></tr>
+<tr><td><code>site/index.html</code></td><td><b>本页——网站本体</b>。双击即可打开，或经本地服务访问</td></tr>
+<tr><td><code>app.py</code></td><td>工具主程序（FastAPI），启动后提供上传页与分析接口</td></tr>
+<tr><td><code>cli.py</code></td><td>命令行入口：<code>python cli.py report 文件.pdf</code></td></tr>
+<tr><td><code>docviz/planner/</code></td><td><b>图表规划层</b>：records.py（事实层：表格/竖线/清单/三元组四通道还原 + 维度画像）· <b>textrecords.py（通道 D：纯文本原生记录集）</b> · findings.py（结论层：十二种视角 + 显著性 + 伪图闸门）· chartspec.py（表达层：图表选型规则）</td></tr>
+<tr><td><code>docviz/extractors/</code></td><td><b>提取层</b>：pdf.py（表格行列 + 坐标填格 + 扫描件 OCR）· docx.py · <b>xlsx.py / csv.py / tabular.py（表格类输入，判据共用一份）</b> · md.py · factory.py（按魔数判真实格式）</td></tr>
+<tr><td><code>docviz/analyzers/</code></td><td><b>模型与文本计量</b>：llm_extract.py（事实抽取 + 字面校验）· llm_table.py（表格结构还原）· llm_profile.py（文档画像/要素清单）· entities.py · keywords.py 等</td></tr>
+<tr><td><code>docviz/</code></td><td>其余：nlp（分词/单位表/方向）· report（模板与渲染）· web（路由）· pipeline.py（总流程）</td></tr>
+<tr><td><code>docs/项目介绍.md</code></td><td><b>给导师看的一页说明</b>：问题、方法、评价方式、已知边界、代码导读顺序</td></tr>
+<tr><td><code>demo_docs/</code></td><td>演示文档 8 份 + <code>演示清单.md</code>（每份演示什么、看点在哪、耗时）</td></tr>
+<tr><td><code>tests/eval/</code></td><td>评价体系：gold 标注、留出集、<code>eval.py</code>、<code>final_acceptance.py</code>（9 份文档端到端验收）</td></tr>
+<tr><td><code>RELEASE_CHECKLIST.md</code></td><td>逐版本的验收记录，含每次回滚的原因</td></tr>
+<tr><td><code>tests/make_list_sample.py</code></td><td>生成名单型样本，一次产出 md / docx / pdf 三种格式</td></tr>
+<tr><td><code>docviz/report/static/report.js</code></td><td>报告渲染脚本，独立于模板，改完需重启服务</td></tr>
+<tr><td><code>outputs/</code></td><td>生成的报告，按"文件名-分析报告-时间戳.html"命名</td></tr>
+<tr><td><code>tests/verify_report.py</code></td><td>图表渲染验收：无头 Chrome 读 canvas 像素，判定是否真的画出来</td></tr>
+<tr><td><code>README.md</code></td><td>技术选型、模块划分、依赖清单、启动方式</td></tr>
+</table>
+
+<h3>两种打开方式</h3>
+<pre><code># 方式一：完整工具（可上传自己的文档）
+D:/workbuddy-agent/venvs/docviz/Scripts/python.exe app.py
+# 浏览器打开 http://127.0.0.1:8770 ，拖拽文件即可
+
+# 方式二：只查看本站点与已有报告（静态服务，已启动）
+D:/workbuddy-agent/venvs/docviz/Scripts/python.exe -m http.server 8777
+# 浏览器打开 http://127.0.0.1:8777/site/index.html
+
+# 命令行出报告（可批量、可接自动化）
+D:/workbuddy-agent/venvs/docviz/Scripts/python.exe cli.py report 论文.pdf</code></pre>
+
+<p class="small">报告文件是自包含单文件（ECharts 已内联，约 1.05 MB），不需要任何服务就能打开，
+也可以直接发给别人。</p>
+
+<footer>
+  DOCVIZ · 文档可视化分析工具 · 规则与统计驱动，不依赖大语言模型 ·
+  示例样本为自造测试数据 <code>tests/sample.md</code> 与 <code>tests/sample_list.md</code>，结论仅对这些样本文档成立。
+</footer>
+
+</div>
+</body>
+</html>
