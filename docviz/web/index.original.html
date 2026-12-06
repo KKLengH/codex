@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文档可视化分析 · DOCVIZ</title>
+<style>
+:root{
+  --paper:#F7F4EE; --paper-2:#FFFFFF; --paper-3:#F2EEE6;
+  --ink:#161C22; --ink-2:#5C6672; --ink-3:#8B9099;
+  --line:#E3DDD1; --accent:#B0402F; --accent-2:#1F6F63; --accent-3:#C08A2E; --accent-4:#3B5A80;
+  --serif:"Songti SC","STSong","Source Han Serif SC","SimSun",Georgia,serif;
+  --sans:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+html[data-theme="dark"]{
+  --paper:#15181C; --paper-2:#1C2126; --paper-3:#20262C;
+  --ink:#E7E2D9; --ink-2:#AAB0B8; --ink-3:#7C838C;
+  --line:#2C3239; --accent:#E0745C; --accent-2:#4FBFA6; --accent-3:#E0AE55; --accent-4:#7FA8D6;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.7}
+.wrap{max-width:920px;margin:0 auto;padding:46px 24px 80px}
+.kicker{font-size:11px;letter-spacing:.22em;color:var(--accent)}
+h1{font-family:var(--serif);font-size:34px;font-weight:600;margin:12px 0 10px;letter-spacing:-.01em}
+.sub{color:var(--ink-2);font-size:14px;max-width:62ch;margin:0}
+.rule{height:3px;background:var(--ink);margin:22px 0 28px}
+.drop{border:1.5px dashed var(--line);background:var(--paper-2);padding:44px 24px;text-align:center;
+  transition:.18s;cursor:pointer;border-radius:2px}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--paper-3)}
+.drop .mark{width:38px;height:38px;margin:0 auto 14px;position:relative}
+.drop .mark::before,.drop .mark::after{content:"";position:absolute;background:var(--accent-2)}
+.drop .mark::before{left:0;top:13px;width:38px;height:2px}
+.drop .mark::after{left:18px;top:0;width:2px;height:28px}
+.drop .t1{font-size:15px}
+.drop .t2{font-size:12.5px;color:var(--ink-3);margin-top:6px}
+.chips{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12px;color:var(--ink-2)}
+button.primary{font-family:var(--sans);font-size:13.5px;background:var(--accent);color:#fff;border:none;
+  border-radius:2px;padding:9px 22px;cursor:pointer;margin-top:18px}
+button.primary:disabled{background:var(--line);color:var(--ink-3);cursor:not-allowed}
+
+/* 大模型增强开关 */
+.llm{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.llm-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.llm-title{display:flex;align-items:baseline;gap:10px}
+.llm-title b{font-size:13.5px;font-weight:600;color:var(--ink)}
+.llm-title span{font-size:12px;color:var(--ink-3)}
+.llm-title span.on{color:var(--accent-2);font-weight:500}
+.switch{width:48px;height:26px;border-radius:999px;border:1px solid var(--line);background:var(--paper-3);
+  position:relative;cursor:pointer;padding:0;transition:.18s;flex:0 0 auto}
+.switch i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+  background:var(--paper-2);box-shadow:0 1px 3px rgba(0,0,0,.22);transition:.18s}
+.switch[aria-checked="true"]{background:var(--accent-2);border-color:var(--accent-2)}
+.switch[aria-checked="true"] i{left:24px}
+.switch:disabled{opacity:.4;cursor:not-allowed}
+.lv{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);
+  margin-top:12px;opacity:.32;pointer-events:none;transition:.18s}
+.lv.act{opacity:1;pointer-events:auto}
+.lv label{background:var(--paper-2);padding:10px 13px;cursor:pointer;display:block;position:relative}
+.lv label.sel{background:var(--paper-3);box-shadow:inset 0 -2px 0 var(--accent-2)}
+.lv input{position:absolute;opacity:0;pointer-events:none}
+.lv b{display:block;font-size:12.5px;font-weight:500;color:var(--ink)}
+.lv i{display:block;font-style:normal;font-size:11.5px;color:var(--ink-3);margin-top:2px;line-height:1.5}
+.llm-note{margin-top:9px;font-size:11.5px;color:var(--ink-3);line-height:1.6}
+
+/* 结果回执：这次到底调没调模型 */
+.audit{margin-top:14px;padding:11px 14px;border-left:3px solid var(--ink-3);background:var(--paper-2);
+  font-size:13px;line-height:1.7}
+.audit.on{border-left-color:var(--accent-2)}
+.audit.bad{border-left-color:var(--accent)}
+.audit b{font-weight:600}
+.audit .k{font-variant-numeric:tabular-nums;font-weight:500}
+.audit .d{font-size:12px;color:var(--ink-3);margin-top:4px}
+
+/* 报告阅读提示 + 内嵌完整报告 */
+.read-hint{margin-top:12px;font-size:12.5px;color:var(--ink-2);line-height:1.75;
+  background:var(--paper-3);border-left:3px solid var(--accent-3);padding:10px 14px}
+.read-hint b{color:var(--ink);font-weight:600}
+.report-frame{margin-top:18px;border:1px solid var(--line);background:var(--paper-2)}
+.report-frame .rf-head{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-size:12.5px;color:var(--ink-2);padding:9px 14px;border-bottom:1px solid var(--line)}
+.report-frame .rf-head a{color:var(--accent);text-decoration:none;flex:0 0 auto}
+.report-frame iframe{width:100%;height:86vh;min-height:620px;border:0;display:block;background:#fff}
+
+.status{margin-top:18px;font-size:13px;color:var(--ink-2);min-height:22px}
+.bar{height:2px;background:var(--line);margin-top:10px;display:none}
+.bar i{display:block;height:100%;width:30%;background:var(--accent);animation:run 1.1s infinite ease-in-out}
+@keyframes run{0%{margin-left:-30%}100%{margin-left:100%}}
+.err{border-left:3px solid var(--accent);background:var(--paper-2);padding:12px 16px;margin-top:16px;font-size:13px}
+.err b{color:var(--accent);font-weight:500}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line);margin-top:22px}
+.card{background:var(--paper-2);padding:14px 16px}
+.card .l{font-size:11.5px;color:var(--ink-3);letter-spacing:.06em}
+.card .v{font-family:var(--serif);font-size:24px;margin-top:6px;font-variant-numeric:tabular-nums}
+.card .v span{font-family:var(--sans);font-size:12px;color:var(--ink-2);margin-left:3px}
+.result{margin-top:26px;border-top:1px solid var(--line);padding-top:20px}
+.result h2{font-family:var(--serif);font-size:19px;margin:0 0 4px;font-weight:600}
+.result .name{font-size:12.5px;color:var(--ink-3)}
+.result .mode{font-size:12.5px;color:var(--ink-2);margin-top:8px;padding-left:10px;
+  border-left:2px solid var(--accent-2);line-height:1.7}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+a.btn{font-size:13px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink);
+  padding:8px 18px;text-decoration:none;border-radius:2px;transition:.15s}
+a.btn:hover{border-color:var(--accent);color:var(--accent)}
+a.btn.solid{background:var(--accent);color:#fff;border-color:var(--accent)}
+.history{margin-top:34px;border-top:1px solid var(--line);padding-top:16px;font-size:13px;color:var(--ink-2)}
+.history li{margin-bottom:6px}
+footer{margin-top:50px;font-size:12px;color:var(--ink-3);border-top:1px solid var(--line);padding-top:14px}
+.theme{position:absolute;top:18px;right:22px;font-size:12px;border:1px solid var(--line);background:var(--paper-2);
+  color:var(--ink-2);padding:4px 10px;cursor:pointer;border-radius:2px}
+body{position:relative}
+@media(max-width:640px){.wrap{padding:28px 16px 60px}h1{font-size:26px}.lv{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<button class="theme" onclick="toggle()">切换深浅色</button>
+<div class="wrap">
+  <div class="kicker">DOCVIZ · 本地文档可视化分析</div>
+  <h1>把一份文档，读成一张信息图</h1>
+  <p class="sub">上传 PDF / Word / Excel / CSV / Markdown，几秒后得到一份中文图文分析报告：文档讲了什么、有哪些数字、
+     这些数字说的是谁、结构如何。全部在本机完成，文件不上传。</p>
+  <div class="rule"></div>
+
+  <div class="drop" id="drop">
+    <div class="mark"></div>
+    <div class="t1">拖拽文件到此处，或点击选择</div>
+    <div class="t2">单文件上限 <span id="limit">50</span> MB，大文件会自动分块读取；
+      一次选 2 个以上文件会<b>自动合并成一份全景报告</b>（最多 20 个）</div>
+    <div class="chips"><span class="chip">PDF</span><span class="chip">Word .docx</span><span class="chip">Excel .xlsx</span><span class="chip">CSV</span><span class="chip">Markdown .md</span><span class="chip">多文件合并</span></div>
+    <input type="file" id="file" multiple accept=".pdf,.docx,.xlsx,.xlsm,.csv,.tsv,.md,.markdown,.mdown" hidden>
+    <button class="primary" id="pick">选择文件</button>
+  </div>
+
+  <div class="llm">
+    <div class="llm-row">
+      <div class="llm-title">
+        <b>大模型增强</b>
+        <span id="llmstate">关闭 · 纯规则</span>
+      </div>
+      <button class="switch" id="sw" role="switch" aria-checked="false" aria-label="大模型增强开关"><i></i></button>
+    </div>
+    <div class="lv" id="lv">
+      <label class="sel">
+        <input type="radio" name="lvl" value="subject" checked>
+        <b>只判断数字属于谁</b><i>模型只回答"这个数字说的是谁"，统计不动</i>
+      </label>
+      <label>
+        <input type="radio" name="lvl" value="full">
+        <b>判断归属 + 润色结论</b><i>再把每张图下面那句话写通顺</i>
+      </label>
+    </div>
+    <div class="llm-note" id="llmnote"></div>
+  </div>
+
+  <div class="status" id="status"></div>
+  <div class="bar" id="bar"><i></i></div>
+  <div id="errbox"></div>
+  <div id="out"></div>
+
+  <div class="history" id="history" style="display:none">
+    <div style="font-size:12px;color:var(--ink-3);letter-spacing:.08em;margin-bottom:8px">本次会话已生成</div>
+    <ul id="hlist" style="padding-left:18px;margin:0"></ul>
+  </div>
+
+  <footer>
+    默认全部在本机用规则和统计完成，不联网。上方的大模型增强是可选：模型只负责判断"这个数字说的是谁"，
+    数字本身和所有统计仍在本机算；模型若编出原文没有的数字，那条结论会被丢掉、改用规则结果。
+  </footer>
+</div>
+
+<script>
+const drop = document.getElementById('drop');
+const fileInput = document.getElementById('file');
+const statusEl = document.getElementById('status');
+const errbox = document.getElementById('errbox');
+const out = document.getElementById('out');
+const bar = document.getElementById('bar');
+const sw = document.getElementById('sw');
+const lv = document.getElementById('lv');
+const stateEl = document.getElementById('llmstate');
+const hist = [];
+let llmOn = false;
+let llmLevel = 'subject';
+let llmReady = false;
+
+const MODE_LABEL = { off:'纯规则', subject:'判断数字归属', full:'判断归属 + 润色结论' };
+const mode = () => (llmOn ? llmLevel : 'off');
+
+function syncLLM(){
+  sw.setAttribute('aria-checked', llmOn ? 'true' : 'false');
+  lv.classList.toggle('act', llmOn);
+  stateEl.textContent = llmOn
+    ? ('已开启 · ' + (llmLevel === 'full' ? '归位 + 润色' : '仅归位'))
+    : '关闭 · 纯规则';
+  stateEl.classList.toggle('on', llmOn);
+}
+sw.onclick = () => { if (!llmReady) return; llmOn = !llmOn; syncLLM(); };
+lv.addEventListener('change', e => {
+  if (e.target.name !== 'lvl') return;
+  llmLevel = e.target.value;
+  lv.querySelectorAll('label').forEach(l => l.classList.toggle('sel', !!l.querySelector('input').checked));
+  syncLLM();
+});
+
+drop.onclick = () => fileInput.click();
+document.getElementById('pick').onclick = (e) => { e.stopPropagation(); fileInput.click(); };
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+// 多文件：一次选 2 个以上走合并接口，选 1 个走单文件接口。
+// 拖拽时把整个 FileList 转成数组传进去，不再只取 [0]。
+drop.addEventListener('drop', e => { if (e.dataTransfer.files.length) upload([...e.dataTransfer.files]); });
+fileInput.onchange = () => {
+  if (fileInput.files.length) upload([...fileInput.files]);
+  fileInput.value = '';   // 清空，允许重复选同一批文件
+};
+
+function fmt(n){ return (n||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+async function upload(files){
+  if (files.length > 1) return uploadBatch(files);
+  return uploadOne(files[0]);
+}
+
+async function uploadOne(file){
+  errbox.innerHTML = ''; out.innerHTML = '';
+  const slow = llmOn ? '，已开启大模型增强，会比平时慢一些' : '';
+  // 大文件必须提前告诉用户要等多久 —— 186 页的财报 PDF 实测要 100 秒左右，
+  // 不给预期的话用户会以为卡死，直接关页面。
+  const mb = (file.size || 0) / 1048576;
+  const big = mb > 5 ? '，文件较大（' + mb.toFixed(1) + ' MB），可能需要 1–2 分钟' : '';
+  statusEl.textContent = '正在上传并解析：' + file.name + big + slow;
+  bar.style.display = 'block';
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('llm_mode', mode());
+  try{
+    const res = await fetch('/api/analyze', { method:'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok || !data.ok){
+      bar.style.display = 'none';
+      statusEl.textContent = '';
+      errbox.innerHTML = '<div class="err"><b>' + (data.message || '分析失败') + '</b>' +
+        (data.hint ? '<div style="margin-top:4px;color:var(--ink-2)">' + data.hint + '</div>' : '') + '</div>';
+      return;
+    }
+    bar.style.display = 'none';
+    statusEl.textContent = '分析完成，用时 ' + data.elapsed + ' 秒';
+    const r = data.result;
+    out.innerHTML =
+      '<div class="result">' +
+      '<h2>' + r.doc.title + '</h2>' +
+      '<div class="name">' + r.doc.name + ' · ' + r.doc.type + ' · ' + r.generated_at + '</div>' +
+      auditBanner(data.llm_audit, data.elapsed) +
+      '<div class="read-hint">报告分三块：① <b>结论与图</b>——系统从文档里自动找出的重点，每张图配一句话；' +
+      '② <b>明细表</b>——每个数字对应到谁，可搜索；③ <b>辅助</b>——关键词、实体、时间线等。' +
+      '完整报告就在下方，往下滑即可阅读。</div>' +
+      '<div class="cards">' +
+        card('总字数', fmt(r.overview.char_total), '字') +
+        card('段落', fmt(r.overview.paragraphs), '段') +
+        card('句子', fmt(r.overview.sentences), '句') +
+        card('章节', fmt(r.doc.chapters.length), '个') +
+        card('可读性', r.readability.index || 0, '分') +
+        card('情感', (r.sentiment.overall ? r.sentiment.overall.label : '—'), '') +
+      '</div>' +
+      '<div class="actions">' +
+        '<a class="btn solid" href="' + data.report_url + '" target="_blank">在新标签页打开报告</a>' +
+        '<a class="btn" href="' + data.download_url + '">下载 HTML</a>' +
+        '<a class="btn" href="/api/data/' + data.token + '">导出 JSON</a>' +
+      '</div>' +
+      (r.doc.warnings && r.doc.warnings.length ? '<div class="err" style="border-color:var(--accent-3)"><b>提示</b>' +
+        r.doc.warnings.map(w => '<div style="margin-top:4px">' + w + '</div>').join('') + '</div>' : '') +
+      '<div class="report-frame">' +
+        '<div class="rf-head"><span>完整报告（全部图表、结论与明细）就在下方，往下滑阅读</span>' +
+        '<a href="' + data.report_url + '" target="_blank">新标签页打开 ↗</a></div>' +
+        '<iframe src="' + data.report_url + '" title="可视化分析报告" loading="lazy"></iframe>' +
+      '</div>' +
+      '</div>';
+    hist.push({ name: r.doc.title, url: data.report_url, mode: MODE_LABEL[mode()] || mode() });
+    renderHist();
+  }catch(e){
+    bar.style.display = 'none';
+    statusEl.textContent = '';
+    errbox.innerHTML = '<div class="err"><b>请求失败</b><div style="margin-top:4px">' + e + '</div></div>';
+  }
+}
+
+// 多文件合并：把同一批名单（教育部 6 份 PDF 那种）合成一份全景报告。
+// 后端按"列结构"分组，列数不同的表不会硬并 —— 硬并会让学科列全空。
+async function uploadBatch(files){
+  errbox.innerHTML = ''; out.innerHTML = '';
+  const mb = files.reduce((s, f) => s + (f.size || 0), 0) / 1048576;
+  statusEl.textContent = '正在解析并合并 ' + files.length + ' 个文件（共 ' +
+    mb.toFixed(1) + ' MB），文件多时需要 1–3 分钟…';
+  bar.style.display = 'block';
+  const fd = new FormData();
+  files.forEach(f => fd.append('files', f));
+  fd.append('llm_mode', mode());
+  try{
+    const res = await fetch('/api/analyze_batch', { method:'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok || !data.ok){
+      bar.style.display = 'none';
+      statusEl.textContent = '';
+      errbox.innerHTML = '<div class="err"><b>' + (data.message || '合并失败') + '</b>' +
+        (data.hint ? '<div style="margin-top:4px;color:var(--ink-2)">' + data.hint + '</div>' : '') + '</div>';
+      return;
+    }
+    bar.style.display = 'none';
+    statusEl.textContent = '合并完成，共 ' + fmt(data.rows) + ' 条记录，用时 ' + data.elapsed + ' 秒';
+    const names = (data.names || []).map(n => '<span class="chip" style="margin:2px 4px 2px 0">' +
+      n + '</span>').join('');
+    // 列结构不一致时必须说清楚 —— 否则用户以为 6 份文件全进了同一份结论
+    const split = data.groups > 1
+      ? '<div class="err" style="border-color:var(--accent-3)"><b>这批文件的表格列结构不一致</b>' +
+        '<div style="margin-top:4px">按列结构分成了 ' + data.groups + ' 组，报告对最大的一组（' +
+        fmt(data.rows - (data.other_rows || 0)) + ' 条）出结论；' +
+        '另有 ' + fmt(data.other_rows || 0) + ' 条列结构不同，未并入同一张表 —— ' +
+        '硬并会让学科/单位列变空，反而算错分布。</div></div>'
+      : '';
+    out.innerHTML =
+      '<div class="result">' +
+      '<h2>' + files.length + ' 份文档合并分析</h2>' +
+      '<div class="name">' + names + '</div>' +
+      '<div class="cards">' +
+        card('合并文件', data.files, '份') +
+        card('记录数', fmt(data.rows), '条') +
+        card('主表列', (data.main_columns || []).length, '列') +
+        card('用时', data.elapsed, '秒') +
+      '</div>' +
+      split +
+      '<div class="actions">' +
+        '<a class="btn solid" href="' + data.report_url + '" target="_blank">在新标签页打开报告</a>' +
+        '<a class="btn" href="' + data.download_url + '">下载 HTML</a>' +
+      '</div>' +
+      '<div class="report-frame">' +
+        '<div class="rf-head"><span>合并报告（学校排名 / 地域格局 / 热点词 / 分学科 / 研究空白）在下方</span>' +
+        '<a href="' + data.report_url + '" target="_blank">新标签页打开 ↗</a></div>' +
+        '<iframe src="' + data.report_url + '" title="合并分析报告" loading="lazy"></iframe>' +
+      '</div>' +
+      '</div>';
+    hist.push({ name: files.length + ' 份文档合并分析', url: data.report_url, mode: '合并' });
+    renderHist();
+  }catch(e){
+    bar.style.display = 'none';
+    statusEl.textContent = '';
+    errbox.innerHTML = '<div class="err"><b>请求失败</b><div style="margin-top:4px">' + e + '</div></div>';
+  }
+}
+
+// 回执：这次到底有没有用大模型，用事实说话，不用猜
+function auditBanner(a, elapsed){
+  a = a || {};
+  const m = a.mode || 'off';
+  if (m === 'off'){
+    return '<div class="audit"><b>本次分析：纯本机规则，没有联网。</b>' +
+      '<div class="d">全部结果由本机的规则和统计得出。</div></div>';
+  }
+  const req = (a.requests || 0) + (a.extract_requests || 0),
+        res = a.resolved || 0, hit = a.cache_hits || 0,
+        fail = a.failed || 0, nar = a.narration_applied || 0, ab = a.abstained || 0,
+        ex = a.extract_kept || 0, drop = a.extract_dropped || 0;
+  if (!req && !hit && !nar){
+    return '<div class="audit bad"><b>本次分析：大模型开关开着，但没有返回结果。</b>' +
+      '<div class="d">请检查模型配置（config.json 里的 base_url / api_key / model）。</div></div>';
+  }
+  if (!req && hit){
+    return '<div class="audit on"><b>本次分析：用了大模型 ' + (a.model || '') +
+      '（这次直接用之前的结果，没有重新问）。</b>' +
+      '<div class="d">修正了 ' + res + ' 处"这个数字说的是谁"' +
+      (ab ? '，另有 ' + ab + ' 个数字它判定确实没有主语' : '') +
+      '，用时 ' + elapsed + ' 秒。</div></div>';
+  }
+  const cls = (fail && !res) ? 'bad' : 'on';
+  let s = '<div class="audit ' + cls + '"><b>本次分析：用了大模型 ' + (a.model || '—') + '</b>' +
+    ' · 问了 <span class="k">' + req + '</span> 次' +
+    ' · 修正了 <span class="k">' + res + '</span> 处"这个数字说的是谁"';
+  if (ex) s += ' · 补出 <span class="k">' + ex + '</span> 条规则没抽到的事实';
+  if (ab) s += ' · 判定 <span class="k">' + ab + '</span> 个数字确实没有主语';
+  if (nar) s += ' · 顺带改写了 <span class="k">' + nar + '</span> 条结论句';
+  s += '<div class="d">用时 ' + elapsed + ' 秒。数字本身和全部统计都在本机算，模型只判断"哪些是事实、属于谁"。' +
+       (drop ? '（它给的 ' + drop + ' 条片段在原文里找不到，已丢弃）' : '') +
+       (fail ? '（有 ' + fail + ' 次没成功，已改用规则结果）' : '') + '</div></div>';
+  return s;
+}
+
+function card(l, v, u){
+  return '<div class="card"><div class="l">' + l + '</div><div class="v">' + v +
+    (u ? '<span>' + u + '</span>' : '') + '</div></div>';
+}
+function renderHist(){
+  const box = document.getElementById('history');
+  const list = document.getElementById('hlist');
+  box.style.display = 'block';
+  list.innerHTML = hist.map(h => '<li><a href="' + h.url + '" target="_blank" style="color:var(--ink)">' +
+    h.name + '</a><span style="color:var(--ink-3);font-size:12px"> · ' + h.mode + '</span></li>').join('');
+}
+function toggle(){
+  const el = document.documentElement;
+  el.setAttribute('data-theme', el.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+}
+
+fetch('/api/config').then(r => r.json()).then(c => {
+  document.getElementById('limit').textContent = c.max_upload_mb;
+  const note = document.getElementById('llmnote');
+  llmReady = !!c.subject_ready;
+  if (llmReady){
+    sw.disabled = false;
+    // 初始开关状态由配置决定（config.json 里 extract_resolve / subject_resolve）。
+    // 以前这里硬编码关闭，于是配置文件里打开了也没用 —— 上传时永远传 off。
+    if (c.llm_default_on){ llmOn = true; }
+    if (c.llm_default_level){ llmLevel = c.llm_default_level; }
+    syncLLM();
+    note.textContent = '已连接 ' + (c.llm_model || '大模型') +
+      '。开启后，模型只多干一件事：判断每个数字说的是谁；统计和图表仍在本机算。' +
+      '第一次会慢一些，同一份文档再跑会快很多。开关只对这一次分析生效。';
+  } else {
+    sw.disabled = true;
+    note.innerHTML = '<span style="color:var(--accent)">未配置模型，开关不可用。</span>' +
+      '在 config.json 的 llm 段填入 base_url / api_key / model 后重启服务即可。';
+  }
+  syncLLM();
+}).catch(() => {
+  document.getElementById('llmnote').textContent = '配置读取失败，增强开关不可用。';
+});
+</script>
+</body>
+</html>

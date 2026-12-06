@@ -1,0 +1,14 @@
+【给同学的说明】DOCVIZ 本地文档分析演示
+
+1) 解压本压缩包，进入 DOCVIZ 文件夹。
+2) 双击「启动.bat」（Windows）。首次会自动创建虚拟环境并安装依赖，需已安装 Python 3.10+（安装时勾选 Add Python to PATH）。
+3) 浏览器打开：http://127.0.0.1:8770
+4) 本仓库只带 config.example.json，不含 API Key。需要大模型时，复制为 config.json 并填写 llm.api_key；不填则走纯规则模式。
+5) Mac 同学可双击「启动.command」。
+
+本包不含完整 Python 虚拟环境（.venv），也不含本机 outputs 历史报告。若依赖安装失败，可在 DOCVIZ 目录执行：
+  python -m venv .venv
+  .venv\Scripts\pip install -r requirements.txt
+然后再双击启动.bat。
+
+更多说明见「使用说明.md」「安装说明.md」。

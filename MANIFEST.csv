@@ -1,0 +1,28 @@
+﻿path,kind,file_count,size_bytes,purpose,removable
+.workbuddy-ai,目录,10,309881,项目逐日决策日记与长期笔记（铁律出处）,建议保留
+data,目录,0,0,空目录，预留占位,保留占位
+demo_docs,目录,10,21237041,8 种形态的样例输入数据，自测入口,保留
+docs,目录,12,134719,架构与决策文档 12 篇,建议保留
+docviz,目录,56,1889151,核心代码：planner/ 三层架构、nlp/、extract/、web/、render/,不可删
+outputs,目录,362,391718135,363 个预生成 HTML 报告（运行产物，非源码）,可整体删除
+site,目录,1,42117,静态页,保留
+tests,目录,265,35884088,全部测试脚本 + 评估语料 + gold 标注 + fixtures,不可删
+tools,目录,3,35392,辅助脚本,保留
+演示报告,目录,30,37545322,30 个演示用 HTML 报告（运行产物）,可删
+现场测试,目录,6,30762,5 篇人民网短文，适合快速自测,可删
+现场演示,目录,13,4313436,真实 PDF、话术/逐字稿、预生成对比报告,可删
+.gitignore,文件,1,166,忽略 outputs/、config.json 等（勿删 config.json 规则）,不可删
+HANDOFF.md,文件,1,22007,【本次打包新增】面向 Agent 的完整技术交接说明,保留
+README.md,文件,1,17091,项目总览、快速开始、支持格式,建议保留
+RELEASE_CHECKLIST.md,文件,1,30843,发布前检查清单,建议保留
+app.py,文件,1,957,Web 服务入口（FastAPI + uvicorn，默认 8770）,不可删
+cli.py,文件,1,4768,命令行入口：report / json,不可删
+config.example.json,文件,1,840,脱敏配置模板,保留
+config.json,文件,1,912,本地运行配置，含真实 API 密钥,可替换，但绝不可提交仓库
+requirements-ocr.txt,文件,1,973,可选 OCR 依赖,保留
+requirements.txt,文件,1,469,必需依赖（pymupdf 锁 <2）,不可删
+使用说明.md,文件,1,8249,界面与报告使用说明,建议保留
+到地方怎么打开.md,文件,1,5586,现场启动说明,可删
+启动.bat,文件,1,3643,Windows 一键启动,保留
+安装OCR.bat,文件,1,886,Windows 一键装 OCR,保留
+安装说明.md,文件,1,4519,环境安装说明,建议保留

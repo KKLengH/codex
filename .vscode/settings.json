@@ -1,0 +1,17 @@
+{
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/*.pyc": true,
+    "outputs": true,
+    ".venv": true
+  },
+  "search.exclude": {
+    "outputs": true,
+    "site": true
+  },
+  "python.analysis.extraPaths": ["."],
+  "python.testing.pytestEnabled": false,
+  "[python]": {
+    "editor.rulers": [100]
+  }
+}

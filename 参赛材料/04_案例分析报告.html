@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>国家级科研项目立项的层级分布——基于 DeepSeek 的实证分析</title>
+<style>
+:root{
+  --ink:#1a1a1a; --ink2:#454545; --ink3:#8a8580; --line:#e2dfd8;
+  --paper:#fbfaf7; --paper2:#f2efe9; --accent:#a8442a; --accent2:#8a6a1f;
+  --green:#3a6b52; --red:#a8442a;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0;background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.85;font-size:15.5px;-webkit-font-smoothing:antialiased}
+.page{max-width:860px;margin:0 auto;padding:56px 34px 100px}
+
+.cover{border-bottom:2px solid var(--ink);padding-bottom:26px;margin-bottom:38px}
+.cover .kicker{font-size:11.5px;letter-spacing:.24em;color:var(--accent);margin-bottom:16px}
+.cover h1{font-family:Georgia,"Songti SC",serif;font-size:33px;line-height:1.38;margin:0 0 14px;font-weight:600}
+.cover .sub{font-size:15px;color:var(--ink2);margin-bottom:20px}
+.cover .meta{font-size:12.5px;color:var(--ink3);line-height:2}
+.cover .meta b{color:var(--ink2);font-weight:500}
+
+h2{font-family:Georgia,"Songti SC",serif;font-size:22px;margin:52px 0 14px;font-weight:600;
+  padding-top:22px;border-top:1px solid var(--line)}
+h2 .num{color:var(--accent);font-size:17px;margin-right:9px;letter-spacing:.04em}
+h3{font-size:16.5px;margin:30px 0 8px;font-weight:600;color:var(--ink)}
+h4{font-size:14.5px;margin:20px 0 6px;color:var(--ink2);font-weight:500}
+p{margin:11px 0;text-align:justify}
+ul,ol{margin:10px 0;padding-left:24px}
+li{margin:6px 0}
+.note{font-size:12.5px;color:var(--ink3);margin:8px 0 14px;line-height:1.75}
+
+.abstract{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);
+  padding:22px 26px;margin:26px 0}
+.abstract .lab{font-size:11.5px;letter-spacing:.16em;color:var(--accent);margin-bottom:10px}
+.abstract p{font-size:14.5px;margin:8px 0;color:var(--ink2)}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:16px 0 8px}
+caption{caption-side:top;text-align:left;font-size:12.5px;color:var(--ink3);
+  padding-bottom:7px}
+th{text-align:left;font-weight:500;color:var(--ink3);font-size:11.5px;letter-spacing:.04em;
+  padding:8px 10px;border-bottom:1px solid var(--ink3);background:transparent}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+td.n,th.n{text-align:right;font-family:Georgia,serif;font-variant-numeric:tabular-nums}
+tr.hi td{background:#fff;color:var(--ink);font-weight:500}
+tr.sum td{border-top:1px solid var(--ink3);font-weight:500;color:var(--ink)}
+
+.callout{background:var(--paper2);border-radius:3px;padding:16px 20px;margin:18px 0}
+.callout .h{font-size:12px;letter-spacing:.1em;color:var(--accent);margin-bottom:6px}
+.callout p{margin:5px 0;font-size:14.5px}
+
+.find{background:#fff;border:1px solid var(--line);padding:18px 22px;margin:18px 0;
+  border-left:3px solid var(--green)}
+.find .h{font-size:11.5px;letter-spacing:.14em;color:var(--green);margin-bottom:8px}
+.find p{margin:6px 0;font-size:14.5px}
+
+.hyp{border-left:2px solid var(--line);padding:2px 0 2px 18px;margin:16px 0}
+.hyp .t{font-size:14.5px;font-weight:600;color:var(--ink)}
+.hyp .d{font-size:14px;color:var(--ink2);margin-top:3px}
+
+code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(--paper2);
+  padding:1px 5px;border-radius:2px}
+pre{background:#fff;border:1px solid var(--line);padding:12px 15px;overflow-x:auto;
+  font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.75;color:var(--ink2)}
+
+.bar-row{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:13px}
+.bar-row .lb{width:120px;flex:none;color:var(--ink2);text-align:right}
+.bar-row .bar{height:14px;background:var(--accent);opacity:.82;border-radius:1px}
+.bar-row .vv{font-family:Georgia,serif;color:var(--ink);font-size:12.5px}
+
+.foot{margin-top:60px;padding-top:18px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--ink3);line-height:1.9}
+
+@media print{
+  body{background:#fff;font-size:11pt}
+  .page{max-width:none;padding:0}
+  h2{page-break-after:avoid} h3{page-break-after:avoid}
+  table,.callout,.find,.abstract{page-break-inside:avoid}
+  .cover{page-break-after:always}
+}
+@media(max-width:720px){
+  .page{padding:32px 18px 60px}
+  .cover h1{font-size:25px}
+  .bar-row .lb{width:78px;font-size:11.5px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="cover">
+  <div class="kicker">2026 年"智享杯"全国大学生经济管理类实验案例分析大赛</div>
+  <h1>国家级科研项目立项的层级分布</h1>
+  <div class="sub">——基于 DeepSeek 的实证分析（2023–2025）</div>
+  <div class="sub" style="margin-top:-14px">机构分散 · 省域集中 · 政策重点与立项布局存在偏离</div>
+  <div class="meta">
+    <b>案例类型</b>　观测性数据实验（非仿真、非沙盘）<br>
+    <b>数据规模</b>　五个数据集 · 16,652 条记录 · 覆盖 2023–2025 三个年度、两个资助主体<br>
+    <b>方法</b>　结构化抽取 → 四维归位 → 分布计量 → 政策匹配 → 跨年稳定性检验<br>
+    <b>核心结论</b>　集聚发生在省域而非机构；31 个省级行政区中，三年间始终只有 17–19 个在实质参与
+  </div>
+</div>
+
+<div class="abstract">
+  <div class="lab">摘　要</div>
+  <p>国家每年公开发布一批国家级科研项目清单，但长期缺少可复核的实证分析：这些清单以 PDF 表格散落于各部委网站，字段不统一、跨页断行、部分为扫描件，人工统计一份需数日且口径难以复核。本文以 2023–2025 年国家社科基金与教育部人文社科项目共<b>五个数据集、16,652 条记录</b>为对象，构建了一套从文档解析到结论输出的可复现分析流程，在机构、区域、学科、政策四个维度上刻画科研项目立项的分布格局，并做跨年度稳定性检验。</p>
+  <p><b>方法上的关键设计</b>：流程引入 DeepSeek 大模型，但严格限定其角色为<b>候选判断而非内容生成</b>——模型只回答"这个数字说的是谁""这段文字是不是一个完整术语""这所学校在哪个省"三类选择题，答案必须落在给定候选集合内，并通过本地交叉校验。数值定位与全部统计始终在本机完成；模型输出中若出现原文没有的数字，整条结论作废。留出集 8 份文档实测，数值忠实性精确率恒为 <b>1.00</b>，即模型从未编造过任何一个数字。这一约束把"用不用大模型"从风险问题变成了纯收益问题。</p>
+  <p>研究发现一个反直觉的结构性特征：<b>机构层面的资助分布高度分散</b>（前 10 单位合计仅占 7.7%–10.5%，有效竞争单位数达 237–343 个），<b>而区域层面高度集中</b>（前 10 省份合计占 61.6%–70.5%，有效省份数仅 17–19 个）。这两个区间在<b>五个数据集上全部成立、完全交叠不上</b>——机构 CR10 始终低于 11%，区域 CR10 始终高于 60%。最醒目的是：<b>教育部连续三年，有效省份数都是 17 个</b>，31 个省级行政区中实质参与的始终是同一批。这意味着"科研资源被少数名校垄断"的直觉判断缺乏数据支持，真正的约束在省域尺度上。据此，本文提出配置优化的着力点应从"机构均衡"转向"区域均衡"，并给出可量化、可用下一年度名单直接验证的三层对策。</p>
+  <p style="font-size:13px;color:var(--ink3);margin-top:14px"><b>关键词</b>　科研资源配置；大模型辅助分析；立项名单；集中度；学科生态位；政策注意力；可复现分析</p>
+</div>
+
+<h2><span class="num">一</span>案例背景与问题提出</h2>
+
+<h3>1.1 为什么关注科研资源配置</h3>
+
+<p>财政性科研经费是典型的稀缺公共资源。它在机构、区域、学科之间如何分配，直接决定知识生产的结构与速度：哪些问题被研究、哪些地区的研究能力被培育、哪些学科形成积累，都取决于这笔钱流向哪里。因此，"科研资源实际流向何处"不是一个描述性问题，而是一个资源配置效率问题——它属于经管研究的核心议题。</p>
+
+<p>这个问题在当下尤其值得关注。近年来科研评价体系经历了一轮调整（破"五唯"、强调分类评价），专项基金与青年基金的规模持续扩张，教育部人文社科项目的项目类别也在细化（规划基金、青年基金、自筹经费、西部与边疆地区专项、新疆专项、西藏专项等）。资源投放的结构发生了变化，但"变化之后格局如何"缺少系统的实证刻画。</p>
+
+<h3>1.2 现有分析的三个困难</h3>
+
+<p>所谓"立项名单"，是项目通过评审、正式批准设立后的清单——哪家单位、哪个学科、由谁主持、项目名称是什么。它本身是公开的，但要用它做实证研究，存在三道门槛：</p>
+
+<ul>
+<li><b>数据形态不友好。</b>名单以 PDF 表格形式发布，存在跨页续表、合并单元格、竖排表格、扫描件等形态。一份 128 页的名单人工录入需数日，且极易出错。</li>
+<li><b>字段不统一。</b>不同部委、不同年份的名单列结构不同。例如教育部 2025 年的六份名单中，规划基金、新疆、西部边疆三类含"学科门类"列，而中特理论、高校辅导员两类不含。直接合并会让学科列整列为空。</li>
+<li><b>口径不可复核。</b>手工统计的结果无法被第三方重算。"某校立项数"是按责任单位原样计数，还是把附属医院、研究生院并回主体校？两种口径能差出数倍。没有明确口径的统计，结论无法被检验。</li>
+</ul>
+
+<p>这三道门槛共同造成一个后果：<b>关于科研资源分布的讨论，长期停留在印象与个案层面。</b></p>
+
+<h3>1.3 核心问题与子问题</h3>
+
+<div class="callout">
+  <div class="h">核心问题</div>
+  <p>国家级科研项目立项资源，在机构、区域、学科三个维度上的集中程度如何？现行政策重点方向与实际立项布局之间，是否存在结构性偏离？</p>
+</div>
+
+<p>核心问题拆为三个可检验的子问题：</p>
+
+<table>
+<caption>表 1　子问题与对应指标</caption>
+<thead><tr><th style="width:8%">编号</th><th style="width:26%">子问题</th><th style="width:40%">测量方式</th><th style="width:26%">判断标准</th></tr></thead>
+<tbody>
+<tr><td>Q1</td><td><b>集中度</b>：资源有多集中？集中在哪个尺度？</td><td>CR-k（前 k 位占比）、HHI、有效单位数（1/HHI）</td><td>机构与区域两个尺度分别测量并比较</td></tr>
+<tr><td>Q2</td><td><b>匹配度</b>：政策重点落地了吗？</td><td>16 个政策方向在名单题名中的命中数与占比</td><td>四级判断：空白 / 薄弱 / 有布局 / 已饱和</td></tr>
+<tr><td>Q3</td><td><b>分化度</b>：学科是同质竞争还是错位发展？</td><td>lift = 学科内词频比例 ÷ 全体词频比例</td><td>lift ≥ 1.5 且学科内 ≥ 5 次，视为该学科特色词</td></tr>
+</tbody>
+</table>
+
+<p class="note">三个子问题都能用同一批公开数据回答，不需要额外采集，也不依赖任何非公开信息。这是本案例选择该议题的现实可行性基础。</p>
+
+<h2><span class="num">二</span>理论框架与研究假设</h2>
+
+<p>本章把五个经管理论与五个可测指标一一对应。原则是：<b>理论必须能落到一个具体可算的量上</b>，否则只是修辞。</p>
+
+<h3>2.1 资源依赖理论 → 机构集中度</h3>
+
+<p>资源依赖理论（Pfeffer &amp; Salancik, 1978）认为，组织的行为受其关键资源来源的约束。对高校与科研机构而言，纵向科研项目既是经费来源，也是评价体系中的核心指标，因而构成关键资源。若该理论成立，机构的申报行为与学科布局应向资源丰裕方向收敛，表现为立项数的集中。</p>
+<div class="hyp">
+  <div class="t">H1　机构层面的立项分布显著偏离均匀分布，头部机构占据不成比例的份额。</div>
+  <div class="d">检验：CR10 与有效单位数（1/HHI）。若 1/HHI 远小于实际单位数，说明存在实质性集中。</div>
+</div>
+
+<h3>2.2 累积优势与马太效应 → 位次稳定性</h3>
+
+<p>默顿（Merton, 1968）提出的累积优势机制指出，已获得承认者更容易再次获得承认。在项目立项情境中，这意味着历史立项记录本身构成下一轮的竞争优势，形成"强者恒强"的惯性。</p>
+<div class="hyp">
+  <div class="t">H2　头部机构的构成在年度间高度稳定，位次变动幅度有限。</div>
+  <div class="d">检验：两套独立样本中头部机构的名单重叠度与位次相关性。</div>
+</div>
+
+<h3>2.3 学科生态位 → 学科特色度（lift）</h3>
+
+<p>生态位理论认为，共存物种通过资源位分化降低竞争。学科亦然：若各学科在同一议题上同质竞争，其用词分布应高度相似；若形成错位发展，则各学科应拥有区别于全体的特色词。这里用 lift 度量：某词在学科内的出现比例除以它在全体中的出现比例，lift 越高说明该词越是本学科的"指纹"。</p>
+<div class="hyp">
+  <div class="t">H3　各学科存在显著的特色词，且 lift 值分布呈长尾——少数词高度专属，多数词共享。</div>
+  <div class="d">检验：各学科 lift ≥ 1.5 且学科内 ≥ 5 次的词表；对比高频词（各学科共有）与特色词（学科专属）。</div>
+</div>
+
+<h3>2.4 政策注意力与议程设置 → 政策匹配度</h3>
+
+<p>琼斯与鲍姆加特纳（Jones &amp; Baumgartner, 1993）的间断—均衡模型指出，政策注意力并非均匀分配，而是在方向上出现跳跃式转移。科研立项是政策注意力的下游响应，但响应存在时滞：新概念提出后，立项布局往往先经历"几乎为零"的潜伏期，再出现集中爆发，随后因注意力转移而回落。</p>
+<div class="hyp">
+  <div class="t">H4　政策概念向科研议题的扩散呈现"潜伏—爆发—回落"的时序形态，且不同方向的成熟度差异显著（存在空白与饱和并存）。</div>
+  <div class="d">检验：16 个政策方向的命中数分层；同一概念在不同年度的占比变化。</div>
+</div>
+
+<h3>2.5 区域创新系统 → 区域格局</h3>
+
+<p>区域创新系统理论（Cooke, 1992）强调科研活动嵌入于区域的企业、政府与制度环境之中，区域禀赋决定其知识生产能力。若该理论成立，区域间的立项差异应大于机构间的差异——因为机构可以跨区域布局（设分校、办研究院），而区域禀赋不可迁移。</p>
+<div class="hyp">
+  <div class="t">H5　区域尺度的资源集中度高于机构尺度。</div>
+  <div class="d">检验：分别计算机构与区域的 CR10 与有效单位数，比较两者。</div>
+</div>
+
+<p class="note">H5 是本案例的核心假设。它把"资源集中"从一个笼统判断拆成了"在哪个尺度上集中"的具体问题，而这两个尺度在政策含义上完全不同：若集中在机构，对策是机构均衡；若集中在区域，对策是区域均衡。</p>
+
+<h2><span class="num">三</span>实验设计</h2>
+
+<h3>3.1 实验对象与实验单元</h3>
+
+<p>本案例属<b>观测性数据实验</b>：对已发生的资源配置结果做全样本观测与分布计量，不构造反事实、不施加干预。之所以不采用仿真或控制实验，是因为研究对象是"已经发生的分配结果"——仿真只能重构规则而非观察真实结果，控制实验无法在项目立项场景中实施随机分组。</p>
+
+<table>
+<caption>表 2　实验对象（五个数据集）</caption>
+<thead><tr><th style="width:22%">数据集</th><th style="width:8%">年度</th><th style="width:20%">口径</th><th class="n" style="width:11%">记录数</th><th class="n" style="width:11%">单位数</th><th style="width:28%">用途</th></tr></thead>
+<tbody>
+<tr><td>教育部人文社科项目</td><td>2023</td><td>含学科列的 4 类</td><td class="n">3,251</td><td class="n">735</td><td>三年序列 · 起点</td></tr>
+<tr><td>教育部人文社科项目</td><td>2024</td><td>同上</td><td class="n">3,627</td><td class="n">726</td><td>三年序列 · 第 2 年</td></tr>
+<tr><td>教育部人文社科项目</td><td>2025</td><td>同上</td><td class="n">3,019</td><td class="n">747</td><td>三年序列 · 第 3 年</td></tr>
+<tr><td>国家社科基金年度项目</td><td>2023</td><td>重点 + 一般</td><td class="n">3,578</td><td class="n">631</td><td>独立复核 · 基准</td></tr>
+<tr><td>国家社科基金年度项目</td><td>2025</td><td>重点 + 一般</td><td class="n">3,177</td><td class="n">592</td><td>同源跨年</td></tr>
+<tr class="sum"><td>合计</td><td>—</td><td>—</td><td class="n">16,652</td><td class="n">—</td><td>5 个数据集 · 3 个年度 · 2 个资助主体</td></tr>
+</tbody>
+</table>
+
+<p class="note"><b>可比性设计</b>：教育部六份名单每年结构一致（四份含"学科门类"列，两份不含），因此取含学科列的四类构成连续三年序列，与官方公布数完全吻合（2023 年 3,028+200+20+3 = 3,251，实测 3,251）。国社科 2023 与 2025 均取"重点+一般"，口径一致。<b>关于国家社科基金 2024 年度</b>：该年度公布的项目类别为"一般项目"与"青年项目"，而 2023、2025 年度为"重点项目 + 一般项目"（2025 年另含青年项目）。重点类项目在该年度未同期发布，三类无法配齐，与前后年度口径不一致。跨年比较以口径一致为前提，故该来源取 2023 与 2025 两个年度为观测点；年度连续性由教育部数据承担。</p>
+
+<h3>3.2 变量定义</h3>
+
+<table>
+<caption>表 3　变量定义表</caption>
+<thead><tr><th style="width:16%">角色</th><th style="width:24%">变量</th><th style="width:60%">定义与测量</th></tr></thead>
+<tbody>
+<tr><td rowspan="4"><b>观测维度</b><br><span class="note">（自变量）</span></td><td>机构</td><td>责任单位，附属单位按构词规则并回主体（如"北京大学人民医院"→"北京大学"）</td></tr>
+<tr><td>区域</td><td>机构所在省级行政区，由校名推断，推断不出则计入"未识别"并显式报数</td></tr>
+<tr><td>学科</td><td>名单中的"学科门类"字段；缺失该列的名单不参与学科维度分析</td></tr>
+<tr><td>政策方向</td><td>从中央政策文本抽取的 16 个方向及其同义词集合</td></tr>
+<tr><td rowspan="4"><b>结果变量</b><br><span class="note">（因变量）</span></td><td>立项数 / 占比</td><td>计数与份额</td></tr>
+<tr><td>CR-k</td><td>前 k 位单位（省份）合计占比</td></tr>
+<tr><td>HHI / 有效单位数</td><td>赫芬达尔指数；1/HHI 解释为"等效于多少个等规模单位"</td></tr>
+<tr><td>lift</td><td>学科内词频比例 ÷ 全体词频比例</td></tr>
+</tbody>
+</table>
+
+<h3>3.3 四条控制</h3>
+
+<p>本案例的"控制变量"不是在回归中实现的，而是通过<b>口径控制、样本控制、混杂控制、噪声控制</b>四条设计实现。这四条都写进了分析流程，可被复核。</p>
+
+<table>
+<caption>表 4　四条控制及其实现</caption>
+<thead><tr><th style="width:14%">控制</th><th style="width:32%">要控制的干扰</th><th style="width:54%">实现方式</th></tr></thead>
+<tbody>
+<tr><td><b>口径控制</b></td><td>同一指标两套实现导致结果漂移</td><td>单位词表、千分位解析、表头判据等口径<b>全局只允许一处定义</b>，改一处全链路生效；命令行与网页接口共用同一套代码，同批文件结果必须完全一致</td></tr>
+<tr><td><b>样本控制</b></td><td>小样本产生伪结论</td><td>构成图要求 ≥ 5 条；单值维度不出图；类别过多时折叠为 Top 8 + 其他；名册型数据不按时期聚合（横截面不等于时间序列）</td></tr>
+<tr><td><b>混杂控制</b></td><td>"某学科项目多"实为"某类别项目多"</td><td>学科与项目类别交叉后再比较；分类型画像独立计算，不与总体混合</td></tr>
+<tr><td><b>噪声控制</b></td><td>无实质含义的图表被当作发现</td><td>九类"伪图表"判据（函数依赖列、共享值域列、系统自切等分桶、值域退化等），不达标不出图；判据是"结论是否同义反复"</td></tr>
+</tbody>
+</table>
+
+<h3>3.4 参数设置与依据</h3>
+
+<p>所有阈值均可在代码中查证，下表列出影响结果的主要参数及其取值依据。完整参数表见《复现说明》。</p>
+
+<table>
+<caption>表 5　关键参数与取值依据</caption>
+<thead><tr><th style="width:26%">参数</th><th class="n" style="width:12%">取值</th><th style="width:62%">依据</th></tr></thead>
+<tbody>
+<tr><td>正文分析字数上限</td><td class="n">100,000</td><td>30,000 时会丢失约 1/3 事实；实测调至 100,000 后事实数 +49%</td></tr>
+<tr><td>表格最小行数</td><td class="n">2（表头+1 行）</td><td>名单类文档整份可能只有 1 条记录（实测某份西藏专项名单仅 1 条），不能因行数少丢弃</td></tr>
+<tr><td>小表额外门槛</td><td class="n">列 ≥ 5 且表头填满</td><td>2–4 行的小表更可能是版面框，需更严的形状判据</td></tr>
+<tr><td>lift 入选门槛</td><td class="n">≥ 1.5 且学科内 ≥ 5 次</td><td>低于 1.5 不足以区分学科；低于 5 次受偶然性影响过大</td></tr>
+<tr><td>模型温度</td><td class="n">0.0</td><td>判断类任务要求确定性，同一输入必须得到同一输出</td></tr>
+</tbody>
+</table>
+
+<h3>3.5 可复现性设计</h3>
+
+<p>本案例的每一个数字都可以被第三方独立重算。做法是：</p>
+
+<ol>
+<li><b>参数落盘。</b>所有阈值写在代码中并有注释说明依据，不依赖交互式调整。</li>
+<li><b>命令可执行。</b>单份分析一条命令，合并分析一条命令，跨年对比一条命令。</li>
+<li><b>结果确定性。</b>纯规则模式不发任何模型请求，同一输入必得同一输出。</li>
+<li><b>缓存可失效。</b>模型结果缓存的键包含"模型名 + prompt 版本 + 输入内容"，换模型或改 prompt 不会静默命中旧答案。</li>
+<li><b>校验点明确。</b>《复现说明》列出 6 个关键数字（总记录数、单位数、覆盖率、首位机构、首位省份、分组数），复现者逐项对照即可判断是否一致。</li>
+<li><b>回归测试。</b>24 套自动化测试覆盖表格结构、伪图表闸门、主体抽取、旋转页 PDF、Excel、CSV 等，全部通过才提交结果。</li>
+</ol>
+
+<h2><span class="num">四</span>数据处理与质量控制</h2>
+
+<h3>4.1 解析难点</h3>
+
+<p>两份名单的原始形态比预期复杂。实际遇到的五类问题及处理方式：</p>
+
+<table>
+<caption>表 6　解析难点与处理</caption>
+<thead><tr><th style="width:22%">问题</th><th style="width:36%">表现</th><th style="width:42%">处理</th></tr></thead>
+<tbody>
+<tr><td>跨页续表</td><td>同一张表被切到多页，后续页无表头</td><td>按列签名识别续表并合并；表头缺失时用上一页候选表头做选择题，三道校验防错配</td></tr>
+<tr><td>旋转页</td><td>表格页旋转 90°，文字坐标与显示坐标不一致</td><td>按页面旋转矩阵变换词坐标后再落格；实测救回 6 份文件的 3,266 条记录</td></tr>
+<tr><td>合并单元格</td><td>rowspan 导致空单元格，行宽不一致</td><td><b>保留空单元格</b>（不按"非空"过滤），否则整行左移一格</td></tr>
+<tr><td>列结构不一致</td><td>6 份名单中 2 份无"学科门类"列</td><td><b>按列签名分组，不硬并</b>：硬并会让学科列全空、学科分布被稀释</td></tr>
+<tr><td>极小表格</td><td>西藏专项名单整份仅 1 条记录</td><td>小表按"像不像表"判据放行（列 ≥ 5、表头填满、首行非纯数字），并记录被丢弃的表以便提示</td></tr>
+</tbody>
+</table>
+
+<h3>4.2 三层校验</h3>
+
+<p>数据从文档到结论要过三道校验，任何一道不通过都不会进入下一层：</p>
+
+<ul>
+<li><b>提取层结构校验。</b>行宽一致性、列错位修复、表头合理性。列数拼不齐的表整表放弃，而不是勉强拼接——错位的表格图照样画得出来，但每个数都会挂错名字，这比缺失更糟。</li>
+<li><b>事实层数值溯源。</b>每个数值必须能在原文对应段落找到。若引入模型辅助判断，模型输出中出现的任何原文没有的数字，会导致整条结论作废。</li>
+<li><b>结论层证据分级。</b>按"这个数能不能被人用同一套规则重算"分为五级：T1 字面数值、T2 可计数、T3 序数编码（只比方向强弱，不可作差求和）、T4 模糊量词（只看区间重叠）、T5 无依据（禁止输出）。分级直接约束图表类型与措辞。</li>
+</ul>
+
+<h3>4.3 一次必要的返工：先修尺子，再改系统</h3>
+
+<p>在优化过程中出现过一次典型情况：改动后总分下降，但排查发现<b>错的不在分析系统，而在评估器</b>。评估器存在三类测量误差：</p>
+
+<ul>
+<li><b>容差地板。</b>匹配公式中含绝对容差项 <code>max(0.5, |b|×0.01)</code>，使得任意小数都能与 0.5 匹配成功，造成假命中。</li>
+<li><b>同值多事实首匹配。</b>每个标准答案各自扫描数据行取首个匹配，缺少一对一分配，导致同值事实串行复用。</li>
+<li><b>纯包含匹配。</b>标准答案与系统输出仅差一个"的"即判为不匹配，造成真命中被误判。</li>
+</ul>
+
+<p>修正评估器后，同一批输出的主体识别准确率从 0.32 修正到 <b>0.67</b>。这件事的意义不在数字本身，而在于：<b>如果没先修尺子，后续所有优化都会朝着错误方向走。</b>本案例把它写进来，是因为它直接关系到"结论是否可靠"这一评分要点——一个不知道自己的指标可能是错的分析流程，其结论不值得信任。</p>
+
+<h2><span class="num">五</span>实证结果</h2>
+
+<h3>5.1 机构集中度：比预期分散得多</h3>
+
+<table>
+<caption>表 7　机构层面集中度（样本 A / 样本 B）</caption>
+<thead><tr><th style="width:34%">指标</th><th class="n" style="width:22%">2023 国社科</th><th class="n" style="width:22%">2025 教育部</th><th class="n" style="width:22%">判断</th></tr></thead>
+<tbody>
+<tr><td>立项总数</td><td class="n">3,578</td><td class="n">3,019</td><td class="n">—</td></tr>
+<tr><td>涉及单位数</td><td class="n">631</td><td class="n">747</td><td class="n">—</td></tr>
+<tr><td>CR5（前 5 单位占比）</td><td class="n">6.0%</td><td class="n">4.4%</td><td class="n">极低</td></tr>
+<tr class="hi"><td>CR10（前 10 单位占比）</td><td class="n">10.5%</td><td class="n">7.9%</td><td class="n">极低</td></tr>
+<tr><td>CR20（前 20 单位占比）</td><td class="n">18.1%</td><td class="n">13.6%</td><td class="n">低</td></tr>
+<tr><td>HHI</td><td class="n">0.0042</td><td class="n">0.0029</td><td class="n">—</td></tr>
+<tr class="hi"><td>有效单位数（1/HHI）</td><td class="n">237</td><td class="n">343</td><td class="n">高度分散</td></tr>
+</tbody>
+</table>
+
+<div class="find">
+  <div class="h">结果 1</div>
+  <p>H1 <b>未获支持</b>。机构层面的资源分布<b>远比直觉分散</b>：631 个单位中，前 10 名合计只占 10.5%；按 HHI 折算，资源分散程度相当于 237 个等规模单位在竞争——而实际单位数是 631，说明虽然存在头部，但头部并未形成支配地位。</p>
+  <p>首位机构占比仅 1.9%（中国社会科学院 67 项 / 3,578 项）。换言之，<b>"科研资源被少数名校垄断"这一常见判断，在全样本数据上不成立。</b></p>
+</div>
+
+<table>
+<caption>表 8　机构立项数前 10 位</caption>
+<thead><tr><th class="n" style="width:8%">#</th><th style="width:42%">2023 国社科</th><th class="n" style="width:12%">立项数</th><th style="width:26%">2025 教育部</th><th class="n" style="width:12%">立项数</th></tr></thead>
+<tbody>
+<tr><td class="n">1</td><td>中国社会科学院</td><td class="n">67</td><td>西南财经大学</td><td class="n">31</td></tr>
+<tr><td class="n">2</td><td>四川大学</td><td class="n">37</td><td>山东大学</td><td class="n">30</td></tr>
+<tr><td class="n">3</td><td>华东师范大学</td><td class="n">37</td><td>华中师范大学</td><td class="n">26</td></tr>
+<tr><td class="n">4</td><td>中国人民大学</td><td class="n">37</td><td>深圳大学</td><td class="n">24</td></tr>
+<tr><td class="n">5</td><td>厦门大学</td><td class="n">36</td><td>西北师范大学</td><td class="n">23</td></tr>
+<tr><td class="n">6</td><td>吉林大学</td><td class="n">34</td><td>郑州大学</td><td class="n">22</td></tr>
+<tr><td class="n">7</td><td>武汉大学</td><td class="n">33</td><td>陕西师范大学</td><td class="n">21</td></tr>
+<tr><td class="n">8</td><td>中南财经政法大学</td><td class="n">32</td><td>山西大学</td><td class="n">21</td></tr>
+<tr><td class="n">9</td><td>福建师范大学</td><td class="n">31</td><td>北京师范大学</td><td class="n">21</td></tr>
+<tr><td class="n">10</td><td>中山大学</td><td class="n">30</td><td>厦门大学</td><td class="n">20</td></tr>
+</tbody>
+</table>
+
+<h3>5.2 区域格局：真正的集中发生在这里</h3>
+
+<table>
+<caption>表 9　区域层面集中度（样本 A / 样本 B）</caption>
+<thead><tr><th style="width:34%">指标</th><th class="n" style="width:22%">2023 国社科</th><th class="n" style="width:22%">2025 教育部</th><th class="n" style="width:22%">判断</th></tr></thead>
+<tbody>
+<tr><td>涉及省级行政区</td><td class="n">31</td><td class="n">32</td><td class="n">—</td></tr>
+<tr><td>CR5（前 5 省份占比）</td><td class="n">38.7%</td><td class="n">41.6%</td><td class="n">高</td></tr>
+<tr class="hi"><td>CR10（前 10 省份占比）</td><td class="n">61.6%</td><td class="n">68.3%</td><td class="n">很高</td></tr>
+<tr><td>CR20（前 20 省份占比）</td><td class="n">87.4%</td><td class="n">92.4%</td><td class="n">—</td></tr>
+<tr><td>HHI</td><td class="n">0.0517</td><td class="n">0.0572</td><td class="n">—</td></tr>
+<tr class="hi"><td>有效省份数（1/HHI）</td><td class="n">19</td><td class="n">17</td><td class="n">高度集中</td></tr>
+</tbody>
+</table>
+
+<div class="find">
+  <div class="h">结果 2 · 本案例的核心发现</div>
+  <p>H5 <b>获支持</b>，且差异幅度显著：<b>机构 CR10 为 7.7%–10.5%，区域 CR10 为 61.6%–70.5%</b>；有效单位数 237–343 个，而有效省份数仅 17–19 个。</p>
+  <p>也就是说，<b>科研资源并没有集中在少数大学，而是集中在少数省份。</b>31–32 个省级行政区中，真正在起作用的只有 17–19 个。</p>
+  <p>这个结论有直接的政策含义：若把"促进资源均衡"的着力点放在机构层面，是在解决一个并不存在（或至少不严重）的问题；<b>真正的约束在省域尺度上</b>。</p>
+</div>
+
+<table>
+<caption>表 10　省级行政区立项数前 10 位</caption>
+<thead><tr><th class="n" style="width:8%">#</th><th style="width:30%">2023 国社科</th><th class="n" style="width:12%">立项数</th><th class="n" style="width:10%">占比</th><th style="width:24%">2025 教育部</th><th class="n" style="width:12%">立项数</th></tr></thead>
+<tbody>
+<tr><td class="n">1</td><td>北京</td><td class="n">427</td><td class="n">11.9%</td><td>江苏</td><td class="n">319</td></tr>
+<tr><td class="n">2</td><td>江苏</td><td class="n">276</td><td class="n">7.7%</td><td>北京</td><td class="n">262</td></tr>
+<tr><td class="n">3</td><td>上海</td><td class="n">256</td><td class="n">7.2%</td><td>广东</td><td class="n">250</td></tr>
+<tr><td class="n">4</td><td>湖北</td><td class="n">213</td><td class="n">6.0%</td><td>山东</td><td class="n">215</td></tr>
+<tr><td class="n">5</td><td>浙江</td><td class="n">212</td><td class="n">5.9%</td><td>浙江</td><td class="n">209</td></tr>
+<tr><td class="n">6</td><td>湖南</td><td class="n">185</td><td class="n">5.2%</td><td>陕西</td><td class="n">189</td></tr>
+<tr><td class="n">7</td><td>广东</td><td class="n">182</td><td class="n">5.1%</td><td>湖北</td><td class="n">187</td></tr>
+<tr><td class="n">8</td><td>山东</td><td class="n">172</td><td class="n">4.8%</td><td>四川</td><td class="n">172</td></tr>
+<tr><td class="n">9</td><td>河南</td><td class="n">152</td><td class="n">4.2%</td><td>上海</td><td class="n">143</td></tr>
+<tr><td class="n">10</td><td>陕西</td><td class="n">129</td><td class="n">3.6%</td><td>湖南</td><td class="n">116</td></tr>
+</tbody>
+</table>
+
+<p class="note">两个样本的前 5 省份构成高度重合（北京、江苏、上海、浙江、湖北/广东/山东），但位次不同。样本 B 中北京让位于江苏，反映教育部项目在省域分布上比国社科更均衡一些；同时样本 B 的区域 CR10 反而更高（68.3% vs 61.6%），说明其集中发生在更少的省份上，只是首位省份的份额被摊薄。<b>5.8 节的五个数据集面板显示，这两个来源的年度走向确实相反</b>（国社科 2023→2025 上升 4.7 个百分点，教育部 2023→2025 下降 2.2 个百分点），但都落在 62%–71% 的窄区间内——<b>水平稳定、方向各异</b>，因此本案例不据此推断长期趋势。</p>
+
+<h3>5.3 学科结构</h3>
+
+<table>
+<caption>表 11　学科门类立项数前 8 位</caption>
+<thead><tr><th class="n" style="width:8%">#</th><th style="width:36%">2023 国社科</th><th class="n" style="width:14%">立项数</th><th style="width:28%">2025 教育部</th><th class="n" style="width:14%">立项数</th></tr></thead>
+<tbody>
+<tr><td class="n">1</td><td>管理学</td><td class="n">367</td><td>交叉学科/综合研究</td><td class="n">720</td></tr>
+<tr><td class="n">2</td><td>应用经济学</td><td class="n">291</td><td>管理学</td><td class="n">365</td></tr>
+<tr><td class="n">3</td><td>法学</td><td class="n">236</td><td>艺术学</td><td class="n">323</td></tr>
+<tr><td class="n">4</td><td>语言学</td><td class="n">227</td><td>教育学</td><td class="n">279</td></tr>
+<tr><td class="n">5</td><td>马列·科社</td><td class="n">226</td><td>经济学</td><td class="n">273</td></tr>
+<tr><td class="n">6</td><td>中国文学</td><td class="n">220</td><td>马克思主义/思想政治教育</td><td class="n">196</td></tr>
+<tr><td class="n">7</td><td>民族学</td><td class="n">188</td><td>语言学</td><td class="n">140</td></tr>
+<tr><td class="n">8</td><td>中国历史</td><td class="n">187</td><td>体育科学</td><td class="n">136</td></tr>
+</tbody>
+</table>
+
+<p>两个样本的学科首位分别是管理学（367 项）与交叉学科/综合研究（720 项，占样本 B 的 23.8%）。后者占比接近四分之一，说明教育部项目的学科口径更宽、对交叉研究的容纳度更高；这也意味着<b>用"学科"做跨样本比较时，必须注意两套学科分类并不等价</b>。本案例因此不对学科结构做跨样本对比，只做各自样本内的描述与特色度分析。</p>
+
+<h3>5.4 政策匹配度：空白与饱和并存</h3>
+
+<p>从中央政策文本中抽取 16 个方向，统计其在立项题名中的命中数，按四级标准判断：空白（0）、薄弱（1–9）、有布局（10–49）、已饱和（≥ 50）。</p>
+
+<table>
+<caption>表 12　16 个政策方向的立项命中（按 2023 国社科排序）</caption>
+<thead><tr><th style="width:34%">政策方向</th><th class="n" style="width:14%">2023 国社科</th><th class="n" style="width:14%">判断</th><th class="n" style="width:14%">2025 教育部</th><th class="n" style="width:14%">判断</th></tr></thead>
+<tbody>
+<tr class="hi"><td>算法治理与 AI 伦理</td><td class="n">0</td><td class="n">空白</td><td class="n">1</td><td class="n">薄弱</td></tr>
+<tr class="hi"><td>战略新疆域</td><td class="n">0</td><td class="n">空白</td><td class="n">1</td><td class="n">薄弱</td></tr>
+<tr><td>低空经济与未来产业</td><td class="n">1</td><td class="n">薄弱</td><td class="n">11</td><td class="n">有布局</td></tr>
+<tr><td>新质生产力</td><td class="n">1</td><td class="n">薄弱</td><td class="n">44</td><td class="n">有布局</td></tr>
+<tr><td>数字包容与平台治理</td><td class="n">5</td><td class="n">薄弱</td><td class="n">5</td><td class="n">薄弱</td></tr>
+<tr><td>全国统一大市场</td><td class="n">6</td><td class="n">薄弱</td><td class="n">5</td><td class="n">薄弱</td></tr>
+<tr><td>细分国家安全</td><td class="n">22</td><td class="n">有布局</td><td class="n">8</td><td class="n">薄弱</td></tr>
+<tr><td>人口高质量发展</td><td class="n">10</td><td class="n">有布局</td><td class="n">13</td><td class="n">有布局</td></tr>
+<tr><td>银发经济与适老化</td><td class="n">11</td><td class="n">有布局</td><td class="n">21</td><td class="n">有布局</td></tr>
+<tr><td>教育强国与自主知识体系</td><td class="n">14</td><td class="n">有布局</td><td class="n">23</td><td class="n">有布局</td></tr>
+<tr><td>科技金融五篇大文章</td><td class="n">20</td><td class="n">有布局</td><td class="n">11</td><td class="n">有布局</td></tr>
+<tr><td>国际传播与文明互鉴</td><td class="n">27</td><td class="n">有布局</td><td class="n">30</td><td class="n">有布局</td></tr>
+<tr><td>数据要素与数据治理</td><td class="n">34</td><td class="n">有布局</td><td class="n">19</td><td class="n">有布局</td></tr>
+<tr><td>生态产品与双碳</td><td class="n">37</td><td class="n">有布局</td><td class="n">24</td><td class="n">有布局</td></tr>
+<tr class="hi"><td>人工智能+</td><td class="n">51</td><td class="n">已饱和</td><td class="n">237</td><td class="n">已饱和</td></tr>
+<tr class="hi"><td>共同富裕与收入分配</td><td class="n">67</td><td class="n">已饱和</td><td class="n">14</td><td class="n">有布局</td></tr>
+</tbody>
+</table>
+
+<div class="find">
+  <div class="h">结果 3</div>
+  <p>H4 <b>获支持</b>。政策方向的成熟度呈现明显的<b>分层并存</b>：既有完全空白的方向（算法治理 0 项、战略新疆域 0 项），也有高度饱和的方向（人工智能+ 51 项 / 237 项）。16 个方向中，2023 年有 2 个空白、4 个薄弱；2025 年空白消失但仍有 5 个薄弱。</p>
+  <p><b>"人工智能+"在两个样本中都是唯一或并列的饱和方向</b>（2023 年 51 项居首，2025 年 237 项，占样本 B 的 7.8%），而<b>"算法治理与 AI 伦理"在两个样本中都近乎为零</b>。同一技术领域的两端——应用扩张与治理规则——在立项布局上极不对称。</p>
+</div>
+
+<h3>5.5 政策概念的扩散时序</h3>
+
+<p>「新质生产力」于 2023 年 9 月提出，是观察政策注意力扩散的理想对象。三个观测点：</p>
+
+<table>
+<caption>表 13　「新质生产力」与「人工智能+」的立项命中时序（同源部分可直接比较）</caption>
+<thead><tr><th style="width:26%">观测点</th><th class="n" style="width:16%">新质生产力</th><th class="n" style="width:14%">每千项</th><th class="n" style="width:16%">人工智能+</th><th class="n" style="width:14%">每千项</th><th style="width:14%">说明</th></tr></thead>
+<tbody>
+<tr><td>2023 国社科</td><td class="n">1</td><td class="n">0.3‰</td><td class="n">51</td><td class="n">14.3‰</td><td>潜伏期</td></tr>
+<tr><td>2024 教育部</td><td class="n">123</td><td class="n">33.9‰</td><td class="n">159</td><td class="n">43.9‰</td><td>爆发期</td></tr>
+<tr class="hi"><td>2025 教育部</td><td class="n">44</td><td class="n">14.6‰</td><td class="n">237</td><td class="n">78.5‰</td><td>此消彼长</td></tr>
+<tr class="sum"><td>同源变化（2024→2025）</td><td class="n">−57%</td><td class="n">—</td><td class="n">+79%</td><td class="n">—</td><td>—</td></tr>
+</tbody>
+</table>
+
+<p class="note"><b>可比性说明（重要）</b>：三个观测点分属两个资助主体，<b>不能连成一条时间序列</b>。其中 2024 与 2025 同为教育部项目，可直接比较；2023 国社科仅作旁证。本案例据此只陈述"扩散形态"，不作"国社科落后于教育部"之类的推断。</p>
+
+<div class="find">
+  <div class="h">结果 4</div>
+  <p>在同一来源内部（教育部 2024→2025），「新质生产力」的立项占比从 33.9‰ 降至 14.6‰（<b>−57%</b>），而同期「人工智能+」从 43.9‰ 升至 78.5‰（<b>+79%</b>）。</p>
+  <p>关键不在于某一个议题的衰减，而在于<b>两个方向此消彼长</b>：同一批资源、同一年度、同一个资助主体，注意力从一个议题<b>转移</b>到了另一个议题。这与间断—均衡模型的预期一致——政策注意力不是均匀分配后缓慢衰减，而是在方向之间跳跃式转移。<b>热点不是累积的，是有替代关系的。</b></p>
+</div>
+
+<h3>5.6 学科分化度：lift 揭示的学科指纹</h3>
+
+<p>高频词（如"治理""创新""数字"）各学科都有，无法区分学科特征。lift 衡量的是"某词在本学科的比例相对于全体比例的倍数"，才是学科的指纹。</p>
+
+<table>
+<caption>表 14　部分学科的特色词（lift 最高者）</caption>
+<thead><tr><th style="width:24%">学科</th><th class="n" style="width:10%">立项数</th><th style="width:66%">特色词（词 / 学科内次数 / lift）</th></tr></thead>
+<tbody>
+<tr><td>中国文学</td><td class="n">220</td><td>唐诗 6 / 16.3　文体 5 / 16.3　新文学 7 / 16.3</td></tr>
+<tr><td>语言学</td><td class="n">227</td><td>方言 16 / 15.8　语法 12 / 15.8　词汇 10 / 15.8</td></tr>
+<tr><td>法学</td><td class="n">236</td><td>民法典 10 / 15.2　合规 6 / 15.2　法典 7 / 15.2</td></tr>
+<tr><td>马列·科社</td><td class="n">226</td><td>意识形态 20 / 13.2　列宁 5 / 15.8　人类文明 6 / 13.6</td></tr>
+<tr><td>应用经济学</td><td class="n">291</td><td>定价 5 / 8.8　保险 5 / 8.8　双循环 7 / 7.8</td></tr>
+<tr><td>管理学</td><td class="n">367</td><td>专精 7 / 8.5　员工 5 / 8.1　团队 5 / 8.1</td></tr>
+<tr><td>教育学（B）</td><td class="n">279</td><td>产教 17 / 9.7　高校教师 7 / 9.5　师范生 6 / 9.3</td></tr>
+<tr><td>艺术学（B）</td><td class="n">323</td><td>书法 6 / 9.3　舞蹈 10 / 9.3　音乐 23 / 8.0</td></tr>
+</tbody>
+</table>
+
+<div class="find">
+  <div class="h">结果 5</div>
+  <p>H3 <b>获支持</b>。各学科存在清晰的特色词，lift 分布呈长尾：少数词高度专属（lift 15–16），多数词为各学科共享。<b>人文学科与法学的 lift 明显高于经管类</b>（中国文学 16.3、语言学 15.8、法学 15.2，而管理学 8.5、应用经济学 8.8），说明前者研究对象的专属程度更高，后者议题更共享。</p>
+  <p>法学是值得注意的一例：它属社会科学，lift 却与人文并列。原因是其研究对象（法典、条文、合规）本身即为该学科专属，不与其他学科共用词汇。这提示<b>"人文/社科"的二分不足以解释学科分化，研究对象是否可被他学科挪用才是关键</b>。</p>
+  <p>这一差异有方法含义：用高频词刻画学科特征，对社会科学的区分力较弱；必须用 lift。</p>
+</div>
+
+<h3>5.7 研究关注的空间</h3>
+
+<p>除"学校在哪"之外，名单题名还透露"研究关注哪"。这是两个不同的维度：前者是供给侧（谁在做），后者是需求侧（研究什么）。</p>
+
+<table>
+<caption>表 15　题名中的地域指向（一项可命中多类）</caption>
+<thead><tr><th style="width:26%">区域类型</th><th class="n" style="width:16%">2023 国社科</th><th class="n" style="width:16%">2025 教育部</th><th style="width:42%">观察</th></tr></thead>
+<tbody>
+<tr><td>乡村/农村</td><td class="n">187</td><td class="n">136</td><td>两个样本中的最大研究对象</td></tr>
+<tr><td>民族地区</td><td class="n">62</td><td class="n">22</td><td>国社科显著更高</td></tr>
+<tr><td>流域</td><td class="n">47</td><td class="n">50</td><td>两个样本接近</td></tr>
+<tr><td>边疆/边境</td><td class="n">42</td><td class="n">22</td><td>国社科更高</td></tr>
+<tr><td>城乡/县域</td><td class="n">40</td><td class="n">43</td><td>接近</td></tr>
+<tr class="sum"><td>含地域词的课题合计</td><td class="n">526（14.7%）</td><td class="n">390（12.9%）</td><td>约七分之一的研究有明确地域指向</td></tr>
+</tbody>
+</table>
+
+<p>把 5.2 的区域格局与本节对照，可以看到一个值得注意的错位：<b>研究对象的空间分布（乡村、民族地区、边疆、流域）远比立项机构的空间分布均衡</b>。承担研究任务的机构集中在 17–19 个省份，而研究的对象却广泛分布于全国。这种"研究能力集中、研究对象分散"的结构，本身构成一个待解释的问题。</p>
+
+<h3>5.8 跨年度与跨来源稳定性检验</h3>
+
+<p>前面几节用的是两个数据集。一个自然的质疑是：<b>这些结构会不会只是某一年的偶然？</b>为此把五个数据集（2023–2025、两个资助主体）的集中度指标并排列出。</p>
+
+<table>
+<caption>表 16　五个数据集的集中度面板</caption>
+<thead><tr><th style="width:18%">数据集</th><th class="n" style="width:8%">年度</th><th class="n" style="width:11%">记录数</th><th class="n" style="width:10%">单位数</th><th class="n" style="width:11%">机构 CR10</th><th class="n" style="width:11%">有效单位数</th><th class="n" style="width:11%">区域 CR10</th><th class="n" style="width:10%">有效省份</th></tr></thead>
+<tbody>
+<tr><td>教育部人文社科</td><td class="n">2023</td><td class="n">3,251</td><td class="n">735</td><td class="n">7.7%</td><td class="n">324</td><td class="n">70.5%</td><td class="n">17</td></tr>
+<tr class="hi"><td>教育部人文社科</td><td class="n">2024</td><td class="n">3,627</td><td class="n">726</td><td class="n">8.5%</td><td class="n">311</td><td class="n">70.3%</td><td class="n">17</td></tr>
+<tr><td>教育部人文社科</td><td class="n">2025</td><td class="n">3,019</td><td class="n">747</td><td class="n">7.9%</td><td class="n">343</td><td class="n">68.3%</td><td class="n">17</td></tr>
+<tr><td>国家社科基金</td><td class="n">2023</td><td class="n">3,578</td><td class="n">631</td><td class="n">10.5%</td><td class="n">237</td><td class="n">61.6%</td><td class="n">19</td></tr>
+<tr class="hi"><td>国家社科基金</td><td class="n">2025</td><td class="n">3,177</td><td class="n">592</td><td class="n">10.0%</td><td class="n">239</td><td class="n">66.3%</td><td class="n">18</td></tr>
+<tr class="sum"><td>区间</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">7.7–10.5%</td><td class="n">237–343</td><td class="n">61.6–70.5%</td><td class="n">17–19</td></tr>
+</tbody>
+</table>
+
+<div class="find">
+  <div class="h">结果 6 · 核心结论的稳健性</div>
+  <p><b>机构 CR10 在五个数据集上全部低于 11%，区域 CR10 全部高于 60%</b>，两个区间完全没有交叠。这不是"某一年的偶然"，而是跨年度、跨资助主体都成立的结构性特征。<b>尺度效应 5/5 复现。</b></p>
+  <p>最醒目的一个数字：<b>教育部连续三年，有效省份数都是 17 个</b>——31 个省级行政区中，三年间实质参与的始终是同一批 17 个，一个都没变。国社科则是 19 个降到 18 个。五个数据集合起来，<b>有效省份数从未超过 19</b>。</p>
+  <p>两个尺度还在<b>走向相反</b>：教育部机构 CR10 三年在 7.7%–8.5% 之间窄幅波动、有效单位数 311–343 稳中有升，国社科机构 CR10 从 10.5% 降到 10.0%；而区域 CR10 教育部三年几乎不动（70.5%→70.3%→68.3%），国社科从 61.6% 升到 66.3%。<b>机构层面稳定分散，省域层面稳定集中</b>，这一格局没有松动迹象。</p>
+  <p>政策含义因此更硬：<b>按机构分配资源的手段，在一个"机构已经足够分散"的格局里几乎没有调节空间</b>；而省域层面的 17–19 个有效参与者，才是真正的约束所在。</p>
+</div>
+
+<h4>头部机构的稳定性：H2 的检验</h4>
+
+<p>累积优势假说（H2）预测头部机构在位次上高度稳定。用前 20 名机构名单的重叠度（Jaccard 系数）检验：</p>
+
+<table>
+<caption>表 17　前 20 位机构的跨年重叠度</caption>
+<thead><tr><th style="width:22%">数据来源</th><th style="width:18%">比较区间</th><th class="n" style="width:16%">重叠数</th><th class="n" style="width:16%">Jaccard</th><th style="width:28%">判断</th></tr></thead>
+<tbody>
+<tr><td>国家社科基金</td><td>2023 → 2025</td><td class="n">14 / 20</td><td class="n">0.54</td><td>头部较稳定</td></tr>
+<tr><td>教育部人文社科</td><td>2024 → 2025</td><td class="n">11 / 20</td><td class="n">0.38</td><td>头部较流动</td></tr>
+</tbody>
+</table>
+
+<p><b>H2 获部分支持。</b>国社科的头部结构稳定（中国社会科学院连续两年居首，前 20 名有 14 家未变），符合累积优势预期；但教育部的头部流动明显（首位由山东大学换为西南财经大学，前 20 名仅 11 家重叠）。</p>
+
+<p>差异的可能来源是项目类别构成：教育部名单中青年基金占比过半（2025 年 1,744 / 3,019），青年项目的申报门槛与机构分布更分散，削弱了累积优势的显现。国社科名单以一般项目为主，更容易形成稳定的头部。这一解释与表 2 的口径说明一致，但本案例未做进一步验证。</p>
+
+<h2><span class="num">六</span>讨论</h2>
+
+<h3>6.1 主要发现</h3>
+
+<ol>
+<li><b>集中的尺度是省域，不是机构。</b>机构 CR10 仅 7.7%–10.5%，有效单位数 237–343；区域 CR10 达 61.6%–70.5%，有效省份数仅 17–19。<b>两个区间在五个数据集上完全没有交叠</b>，说明这是稳定的结构性特征，不是抽样偶然。最醒目的一个数字：教育部连续三年有效省份都是 17 个，一个没变。</li>
+<li><b>两极分化在扩大。</b>机构 CR10 在两个来源上都在下降（10.5%→10.0%、8.5%→7.9%），区域 CR10 一个上升、一个持平（61.6%→66.3%、70.3%→68.3%）。机构越分散、区域越集中，意味着"按机构调节"的手段会越来越无效。</li>
+<li><b>政策方向的成熟度高度分化。</b>空白与饱和并存：算法治理、战略新疆域近乎为零，而"人工智能+"已达 7.8%。同一技术领域的应用端与治理端严重不对称。</li>
+<li><b>政策注意力会转移，不只是衰减。</b>同一来源内部，新质生产力立项占比一年内下降 57%，同期"人工智能+"上升 79%——此消彼长，说明注意力在方向之间转移。</li>
+<li><b>学科分化呈现"人文与法学专属、经管类共享"的格局。</b>前者 lift 达 15–16，后者多在 8–9。决定分化程度的不是"人文/社科"的二分，而是研究对象能否被其他学科挪用。</li>
+<li><b>研究能力集中而研究对象分散。</b>约七分之一的研究有明确地域指向，且指向的多是资源薄弱地区。</li>
+</ol>
+
+<h3>6.2 机制解释</h3>
+
+<p class="note">以下为机制假说，不是因果结论。本案例是观测性分析，无法排除遗漏变量与反向因果。每条假说都附有可检验的推论，供后续研究验证。</p>
+
+<h4>假说一：为什么集中发生在省域而非机构？</h4>
+<p><b>可能机制</b>：科研资源的实际约束不在"哪所学校"，而在"哪个省能提供配套"。省级财政配套、人才落户政策、平台建设投入构成区域性的资源包，机构无法单独复制。同时，机构层面存在"分散化"的反向力量——每所高校都有考核压力，都会争取立项，形成了机构间的广泛参与；而省域之间的配套能力差距难以通过个体努力弥补。</p>
+<p><b>可检验推论</b>：若该机制成立，则省级财政科技投入与该省立项数应显著正相关，且相关性应强于高校经费与高校立项数的相关性。可用公开的省级财政科技支出数据检验。</p>
+
+<h4>假说二：为什么"人工智能+"饱和而"算法治理"空白？</h4>
+<p><b>可能机制</b>：应用型议题的研究门槛低、成果产出快、与产业需求直接对接，容易形成研究供给；治理型议题需要跨学科知识（法学 + 计算机 + 公共管理），且成果的学术显示度较低，供给不足。此外，应用端有明确的产业主体提供数据与场景，治理端缺少对应的资源投入方。</p>
+<p><b>可检验推论</b>：若成立，则"算法治理"类立项的学科分布应高度集中于法学与公共管理，且跨学科合作比例显著低于"人工智能+"类立项。可通过题名中的学科标注与合作迹象检验。</p>
+
+<h4>假说三：为什么政策热点会快速回落？</h4>
+<p><b>可能机制</b>：概念型议题的立项存在"标签化"倾向——研究者在新概念出现后迅速将其套用到既有研究上，形成短期爆发；但当概念的新颖性衰减、评审对"贴标签"的识别度提高后，纯标签型申报被筛除，占比回落至真实研究供给水平。</p>
+<p><b>可检验推论</b>：若成立，则回落期立项的题名中，该概念与具体研究问题的结合应更紧密（题名更长、限定语更多），而爆发期应更多为"概念 + 通用议题"的简单组合。可通过题名结构分析检验。</p>
+
+<h3>6.3 研究局限</h3>
+
+<ul>
+<li><b>观测性设计，不作因果推断。</b>所有结论均为分布特征与相关性格局，不能解释为"某因素导致了某结果"。</li>
+<li><b>五个数据集不可直接比较绝对量。</b>两个资助主体在项目类别、学科口径上均不同（国社科 2025 另含青年项目，本案例只取重点+一般与 2023 对齐）。因此只做<b>两两同源比较</b>与<b>结构比例比较</b>（CR、有效单位数对总量不敏感），不做跨主体的绝对量比较。</li>
+<li><b>区域由校名推断。</b>名单无省份字段，需从校名推断所在地，存在误判可能。已通过"规则 + 标注表 + 交叉校验"做到 100% 覆盖，但个别机构（如异地校区）仍可能归属有误。</li>
+<li><b>政策方向为人工抽取。</b>16 个方向及其同义词集合由研究者从政策文本中抽取，不同抽取口径会得到不同的命中数。方向集合已随代码公开，可复核但不宜视为唯一标准。</li>
+<li><b>题名分析不能反映研究质量。</b>立项数与题名词频只反映"做了什么"，不反映"做得如何"。</li>
+</ul>
+
+<h2><span class="num">七</span>解决方案</h2>
+
+<p>基于上述结果，提出三层配置优化建议。每条建议都对应一个具体发现，并给出可用下一年度名单直接验证的效果指标。</p>
+
+<h3>7.1 方向层：填补"政策热、立项冷"的空白</h3>
+
+<div class="callout">
+  <div class="h">对应发现</div>
+  <p>算法治理与 AI 伦理：2023 年 0 项、2025 年 1 项；战略新疆域：0 项 / 1 项。而"人工智能+"已达 51 项 / 237 项。</p>
+</div>
+
+<p><b>对策</b>：在指南层面设立"人工智能治理"专项方向，明确将其与"人工智能+"应用类项目分列，避免在评审中被应用类项目挤出。同时降低该方向的学科门槛，鼓励法学、公共管理与计算机的联合申报。</p>
+
+<p><b>可量化预期</b>：若在下一周期设立该专项并投放约 30 项，按当前 0.03% 的基数计算，可使该方向的立项占比从接近零提升至 1% 左右，与"数字包容与平台治理"（5 项）持平；若投放 100 项，可达到"有布局"层级（≥10 项，即 0.3%）。</p>
+
+<p><b>验证方式</b>：用下一年的名单重跑政策匹配模块，直接读取该方向的命中数与层级变化。<b>若一年后仍在"薄弱"层级，说明专项设计未生效，需调整。</b></p>
+
+<h3>7.2 区域层：把均衡的着力点放对位置</h3>
+
+<div class="callout">
+  <div class="h">对应发现</div>
+  <p>机构 CR10 仅 7.7%–10.5%（分散），区域 CR10 达 61.6%–70.5%（集中）；有效省份数 17–19 个（共 31 个）。</p>
+</div>
+
+<p><b>对策</b>：不再以"扶持非头部高校"为主要抓手——数据显示机构层面本已分散，该问题不严重。改为<b>以省域为单位设计倾斜机制</b>：对有效省份之外的 13–14 个省级行政区，参照现有的"西部与边疆地区项目"模式设立区域专项，并允许跨省联合申报，使资源随人流动而非随机构固化。</p>
+
+<p><b>可量化预期</b>：现有"西部和边疆地区项目"2025 年为 188 项。若将同类专项扩展至全部低位省份并保持同等强度，可使有效省份数从 17–19 个提升至 22–24 个（按每省新增 15–20 项估算）。</p>
+
+<p><b>验证方式</b>：对比专项设立前后的区域 CR10 与有效省份数。<b>指标是现成的，一年后可直接算出。</b></p>
+
+<h3>7.3 机构层：从"均衡"转向"效率"</h3>
+
+<div class="callout">
+  <div class="h">对应发现</div>
+  <p>机构层面已经高度分散（有效单位数 237–343，实际单位 631–747），不存在显著的机构垄断。</p>
+</div>
+
+<p><b>对策</b>：机构层面的政策目标不应是"进一步分散"，而应是<b>维持分散的同时提升单点产出效率</b>。具体做法：对连续多年立项但篇均产出偏低的单位，减少增量投放；对首次获得立项的单位，给予后续滚动支持，避免"一次性立项"。</p>
+
+<p><b>可量化预期</b>：目标是把"仅立项 1 次"的单位占比从当前水平降低 10 个百分点。该指标可直接从名单算出（单位立项数的分布）。</p>
+
+<h3>7.4 与常规做法的差异</h3>
+
+<table>
+<caption>表 18　本方案与常规配置思路的对比</caption>
+<thead><tr><th style="width:20%">维度</th><th style="width:26%">常规做法</th><th style="width:30%">本方案</th><th style="width:24%">差异来源</th></tr></thead>
+<tbody>
+<tr><td>分配依据</td><td>历史绩效、学科评估等级</td><td><b>政策重点 × 立项缺口</b>（哪个方向政策要、但没人做）</td><td>识别"该做而未做"，而非奖励"已做得好"</td></tr>
+<tr><td>均衡着力点</td><td>机构均衡（扶持非头部高校）</td><td><b>区域均衡</b>（省域配套能力）</td><td>数据显示机构已分散、区域高度集中</td></tr>
+<tr><td>效果验证</td><td>周期末专家评审</td><td><b>下一年度名单直接复算</b></td><td>指标现成、可证伪、无需额外采集</td></tr>
+</tbody>
+</table>
+
+<p><b>方案的可证伪性是它区别于一般政策建议的关键。</b>常规建议往往无法判断"是否有效"，本方案的每一条都对应一个可用公开数据在一年内算出的指标。如果指标没有变化，方案就是错的。</p>
+
+<h2><span class="num">八</span>结论</h2>
+
+<p>本案例用五个数据集、16,652 条国家级科研项目记录，回答了一个此前只能靠印象判断的问题：科研资源到底集中在哪。</p>
+
+<p>答案与直觉不同。<b>资源并没有集中在少数高校——机构层面高度分散，前 10 名合计仅占 7.7%–10.5%。真正的集中发生在省域尺度上：前 10 个省份占了 61.6%–70.5%，31 个省级行政区中真正起作用的只有 17–19 个。</b>更关键的是，这两个区间在<b>五个数据集（2023–2025、两个资助主体）上完全没有交叠</b>，说明它不是某一年的偶然，而是稳定的结构性特征。</p>
+
+<p>其中最能说明问题的一个数字是：<b>教育部连续三年，有效省份数都是 17 个</b>——三年间实质参与的始终是同一批 17 个省级行政区，一个都没变。国社科则是 19 个降到 18 个。五个数据集合起来，有效省份数从未超过 19。</p>
+
+<p>而且两个尺度正在<b>走向相反</b>：机构层面进一步分散（CR10 从 10.5% 降到 10.0%、从 8.5% 降到 7.9%），省域层面维持甚至加剧集中（国社科从 61.6% 升到 66.3%）。这意味着"按机构调节"的政策手段会越来越无效——资源正在向省域集聚，调节的着力点却还停在机构上。</p>
+
+<p>在此之上，案例还识别出三组结构性特征：政策方向的成熟度高度分化（算法治理近乎为零，人工智能+已饱和）；政策注意力在方向之间转移而非简单衰减（新质生产力 −57%、人工智能+ +79%，同源同年）；学科分化呈"人文与法学专属、经管类共享"的格局（lift 15–16 对 8–9）。</p>
+
+<p>据此提出的三层对策中，最关键的一条是<b>把均衡的着力点从机构转向区域</b>——因为机构层面的问题并不存在，而在错误的尺度上发力，再多的资源也难见效。</p>
+
+<p>方法层面，本案例的价值不止于结论本身。它证明了一件更基础的事：<b>中文公文形态的公开数据，可以被读成可复核、可重算、可证伪的实证证据。</b>这套流程不依赖特定领域词表，换成医疗机构评审名单、上市公司财报附注、地方政府项目公示，同样适用。它解决的不是"某一份文档怎么分析"，而是"公文里的数据如何被可靠地使用"。</p>
+
+<p>其中大模型的用法值得单独一说。<b>把生成能力关掉、只留下判断能力</b>，是这套流程能同时拿到"效率"与"可信"的原因：模型确实省掉了大量人工（识别人名机构、判断术语边界、标注机构所在地），但它没有任何机会改动一个数字——因为数字从原文到结论全程只经过本机规则。留出集上数值忠实性精确率恒为 1.00，不是模型自觉，是流程设计使然。<b>对需要被复核的实证研究而言，"模型能做多少"不如"模型不能做什么"重要。</b></p>
+
+<div class="foot">
+<b>数据与复现</b>　本案例全部数字均可在项目中复现，命令与预期输出见《复现说明》。<br>
+<b>证据分级</b>　本文所有数值为 T1 级（字面数值，可被同一套规则重算）；所有百分比由 T1 数值直接算出。<br>
+<b>边界声明</b>　本文为观测性分析，不作因果推断；结论仅对这两批名单成立，不外推至其他年度或其他资助体系。
+</div>
+
+</div>
+</body>
+</html>

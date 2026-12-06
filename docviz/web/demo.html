@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOCVIZ 报告工作台</title>
+<style>
+:root{
+  --paper:#F4F0E8; --paper-2:#FFFcf7; --paper-3:#EBE6DB;
+  --ink:#15241C; --ink-2:#4A5A50; --ink-3:#7A877E;
+  --line:#D8D0C2; --line-soft:#E8E2D6;
+  --accent:#1F4A3A; --accent-soft:#2A5F4A;
+  --chartreuse:#B8D45A; --teal:#2E7A6A; --teal-soft:#D6E8E2;
+  --warn:#C08A2E; --danger:#A83A2A; --focus:#2E7A6A;
+  --shadow:0 1px 0 rgba(21,36,28,.04), 0 16px 36px -26px rgba(21,36,28,.28);
+  --serif:"Songti SC","STSong","Source Han Serif SC","Noto Serif CJK SC","SimSun",Georgia,serif;
+  --sans:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --side:220px; --read-size:15px; --read-width:720px;
+}
+html[data-theme="dark"]{
+  --paper:#101613; --paper-2:#171D19; --paper-3:#1E2621;
+  --ink:#E8E4DA; --ink-2:#A8B2AA; --ink-3:#6F7A72;
+  --line:#2A332E; --line-soft:#232B26;
+  --accent:#C8E078; --accent-soft:#A8C85A;
+  --chartreuse:#C8E078; --teal:#5CB8A4; --teal-soft:#1F332C;
+  --warn:#E0AE55; --danger:#E0745C;
+  --shadow:0 1px 0 rgba(0,0,0,.2), 0 20px 44px -26px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.65}
+button,input,textarea,select{font:inherit}
+a{color:var(--teal)}
+.app{display:grid;grid-template-columns:var(--side) 1fr;grid-template-rows:auto 1fr;min-height:100vh}
+.banner{
+  grid-column:1/-1;background:color-mix(in srgb,var(--warn) 14%,var(--paper-2));
+  border-bottom:1px solid var(--line);padding:8px 18px;font-size:12.5px;color:var(--ink-2);
+}
+.banner b{color:var(--ink)}
+.header{
+  grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 18px;border-bottom:1px solid var(--line);background:var(--paper-2);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{width:22px;height:22px;border:1.5px solid var(--accent);display:grid;place-items:center;flex:0 0 auto}
+.mark i{width:8px;height:8px;background:var(--chartreuse);display:block}
+.brand h1{margin:0;font-family:var(--serif);font-size:18px;font-weight:600;letter-spacing:-.01em}
+.badge{font-size:10px;letter-spacing:.1em;padding:3px 8px;border-radius:999px;border:1px solid var(--chartreuse);background:color-mix(in srgb,var(--chartreuse) 22%,var(--paper));color:var(--ink)}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{
+  border:1px solid var(--line);background:var(--paper-2);color:var(--ink);padding:7px 12px;
+  border-radius:3px;cursor:pointer;font-size:12.5px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;
+}
+.btn:hover{border-color:var(--teal);color:var(--teal)}
+.btn.solid{background:var(--accent);color:#F7F4EE;border-color:var(--accent)}
+html[data-theme="dark"] .btn.solid{color:#101613}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.side{
+  border-right:1px solid var(--line);background:var(--paper-2);padding:14px 10px;
+  display:flex;flex-direction:column;gap:6px;
+}
+.side .nav-label{font-size:10.5px;letter-spacing:.14em;color:var(--ink-3);padding:4px 10px 8px}
+.nav-btn{
+  text-align:left;border:1px solid transparent;background:transparent;color:var(--ink-2);
+  padding:10px 12px;border-radius:3px;cursor:pointer;font-size:13px;
+}
+.nav-btn:hover{background:var(--paper);color:var(--ink)}
+.nav-btn.active{background:color-mix(in srgb,var(--teal-soft) 70%,var(--paper-2));color:var(--ink);border-color:var(--line);box-shadow:inset 3px 0 0 var(--teal)}
+.side .steps{margin-top:auto;padding:10px;border:1px solid var(--line-soft);background:var(--paper);font-size:11.5px;color:var(--ink-3)}
+.side .steps ol{margin:6px 0 0;padding-left:18px}
+.side .steps li{margin:3px 0}
+.main{padding:16px 18px 28px;overflow:auto;min-width:0}
+.panel{display:none}
+.panel.active{display:block}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.panel-head h2{margin:0;font-family:var(--serif);font-size:22px;font-weight:600}
+.panel-head p{margin:4px 0 0;color:var(--ink-3);font-size:12.5px;max-width:52em}
+.grid-2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:start}
+.card{border:1px solid var(--line);background:var(--paper-2);box-shadow:var(--shadow);padding:14px}
+.card h3{margin:0 0 10px;font-size:11px;letter-spacing:.14em;color:var(--ink-3);font-weight:500}
+.mod-list{display:flex;flex-direction:column;gap:8px}
+.mod{
+  display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;
+  border:1px solid var(--line);background:var(--paper);padding:10px 10px;cursor:grab;
+}
+.mod:active{cursor:grabbing}
+.mod.dragging{opacity:.55;border-style:dashed}
+.mod .handle{color:var(--ink-3);font-size:14px;user-select:none;padding:0 2px}
+.mod label{display:flex;align-items:flex-start;gap:8px;cursor:pointer;min-width:0}
+.mod input{margin-top:3px;accent-color:var(--teal)}
+.mod b{display:block;font-size:13px;font-weight:500}
+.mod small{display:block;color:var(--ink-3);font-size:11.5px;margin-top:2px}
+.mod .ord{display:flex;flex-direction:column;gap:4px}
+.mod .ord button{width:28px;height:22px;padding:0;border:1px solid var(--line);background:var(--paper-2);cursor:pointer;color:var(--ink-2);line-height:1}
+.mod .ord button:hover{border-color:var(--teal);color:var(--ink)}
+.mod .ord button:disabled{opacity:.35;cursor:not-allowed}
+.controls-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.seg{display:inline-grid;grid-auto-flow:column;gap:1px;background:var(--line);border:1px solid var(--line)}
+.seg label{background:var(--paper-2);padding:7px 10px;font-size:12px;cursor:pointer;color:var(--ink-2);position:relative}
+.seg label.sel{background:color-mix(in srgb,var(--teal-soft) 70%,var(--paper-2));color:var(--ink);box-shadow:inset 0 -2px 0 var(--teal);font-weight:500}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.theme-card{border:1px solid var(--line);padding:8px;cursor:pointer;background:var(--paper-2);text-align:left}
+.theme-card.sel{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.theme-card .sw{height:28px;display:grid;grid-template-columns:1.4fr .7fr .5fr;border:1px solid var(--line);margin-bottom:6px}
+.theme-card b{font-size:12px;display:block}
+.theme-card span{font-size:10.5px;color:var(--ink-3)}
+.live-order{list-style:none;margin:0;padding:0;counter-reset:ord}
+.live-order li{counter-increment:ord;padding:8px 10px;border:1px solid var(--line-soft);margin-bottom:6px;background:var(--paper);font-size:13px;display:flex;gap:8px;align-items:center}
+.live-order li::before{content:counter(ord);font-variant-numeric:tabular-nums;color:var(--teal);font-weight:600;min-width:1.2em}
+.live-order li.off{opacity:.4;text-decoration:line-through}
+.hint{font-size:12px;color:var(--ink-3);margin-top:8px;line-height:1.55}
+
+/* report */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.search{flex:1 1 180px;min-width:140px;border:1px solid var(--line);background:var(--paper-2);padding:7px 10px;border-radius:3px;color:var(--ink)}
+.report-shell{
+  border:1px solid var(--line);background:var(--paper-2);box-shadow:var(--shadow);
+  padding:22px 24px;max-width:var(--read-width);margin:0 auto;font-size:var(--read-size);
+}
+.report-shell[data-skin="paper"]{background:#FFFcf7;color:#15241C}
+.report-shell[data-skin="business"]{background:#F7F9FC;color:#1A2330}
+.report-shell[data-skin="dark"]{background:#141A17;color:#E8E4DA}
+.report-shell .sample-tag{display:inline-block;font-size:10.5px;letter-spacing:.08em;padding:2px 8px;border-radius:999px;border:1px solid var(--warn);color:var(--warn);margin-bottom:8px}
+.report-shell h3.rtitle{font-family:var(--serif);font-size:1.55em;margin:0 0 6px;font-weight:600}
+.report-shell .meta{font-size:.85em;opacity:.65;margin-bottom:14px}
+.report-shell .sec{margin:18px 0;scroll-margin-top:12px}
+.report-shell .sec h4{margin:0 0 8px;font-size:1.05em;font-family:var(--serif);border-left:3px solid var(--teal);padding-left:10px}
+.report-shell .sec.hidden,.report-shell .hit-hide{display:none !important}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.metric{border:1px solid rgba(0,0,0,.08);padding:10px;background:rgba(255,255,255,.5)}
+.report-shell[data-skin="dark"] .metric{border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.04)}
+.metric .l{font-size:.75em;opacity:.65}
+.metric .v{font-family:var(--serif);font-size:1.45em;margin-top:4px}
+.metric button.num{
+  all:unset;cursor:pointer;color:inherit;border-bottom:1px dashed currentColor;font-family:var(--serif);font-size:1.45em;
+}
+.metric button.num:hover{color:var(--teal)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{
+  border:1px solid rgba(0,0,0,.12);background:transparent;padding:4px 10px;border-radius:999px;
+  font-size:12px;cursor:pointer;color:inherit;
+}
+.chip.on{background:color-mix(in srgb,var(--teal) 18%,transparent);border-color:var(--teal)}
+.chart-wrap{position:relative;border:1px solid rgba(0,0,0,.08);padding:10px;background:rgba(255,255,255,.35)}
+.report-shell[data-skin="dark"] .chart-wrap{border-color:rgba(255,255,255,.1);background:rgba(0,0,0,.2)}
+.chart-wrap svg{width:100%;height:auto;display:block}
+.tip{
+  position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:11px;
+  padding:4px 8px;border-radius:3px;opacity:0;transform:translate(-50%,-120%);white-space:nowrap;z-index:2;
+}
+.tip.show{opacity:.95}
+.ev-quote{border-left:3px solid var(--warn);padding:8px 12px;margin:8px 0;background:rgba(192,138,46,.08);font-size:.92em}
+.struct ol{margin:0;padding-left:1.2em}
+.struct li{margin:4px 0}
+.ann-list{display:flex;flex-direction:column;gap:8px}
+.ann{
+  border:1px solid rgba(0,0,0,.1);padding:10px;background:rgba(255,255,255,.4);font-size:.92em;
+}
+.report-shell[data-skin="dark"] .ann{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+.ann .ah{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px}
+.ann .star{color:var(--warn)}
+.mark-hl{background:color-mix(in srgb,var(--chartreuse) 45%,transparent);padding:0 2px;border-radius:2px}
+.search-status{font-size:12.5px;color:var(--ink-2);padding:6px 2px 2px;min-height:1.4em}
+.search-status.empty{color:#a8442a}
+.search-status.ok{color:var(--ink-2)}
+.toolbar .search{min-width:220px;flex:1 1 auto}
+
+
+/* history */
+.hist-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.hist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.hcard{border:1px solid var(--line);background:var(--paper-2);padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.hcard h4{margin:0;font-family:var(--serif);font-size:16px}
+.hcard .hm{font-size:12px;color:var(--ink-3)}
+.hcard .ha{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.compare{margin-top:18px}
+.compare table{width:100%;border-collapse:collapse;font-size:13px;background:var(--paper-2)}
+.compare th,.compare td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+.compare th{background:var(--paper-3);font-weight:500}
+.delta-up{color:#1F6F4A}.delta-down{color:var(--danger)}
+
+/* modal */
+.backdrop{position:fixed;inset:0;background:rgba(21,36,28,.32);z-index:60;display:none}
+.backdrop.open{display:block}
+html[data-theme="dark"] .backdrop{background:rgba(0,0,0,.5)}
+.modal{
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;
+  width:min(520px,92vw);max-height:min(86vh,720px);overflow:auto;
+  background:var(--paper-2);border:1px solid var(--line);box-shadow:var(--shadow);padding:16px 18px;display:none;
+}
+.modal.open{display:block}
+.modal.wide{width:min(760px,94vw)}
+.modal h3{margin:0 0 8px;font-family:var(--serif);font-size:18px}
+.modal .mmeta{font-size:12px;color:var(--ink-3);margin-bottom:10px}
+.modal textarea,.modal input[type=text]{
+  width:100%;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 10px;border-radius:3px;
+}
+.modal .mfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+.print-sheet{
+  border:1px solid var(--line);background:#fff;color:#111;padding:18px;aspect-ratio:210/297;
+  max-height:55vh;overflow:auto;font-size:12px;transform-origin:top center;
+}
+.toast{
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:80;
+  background:var(--accent);color:#F7F4EE;padding:10px 16px;border-radius:3px;font-size:13px;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.toast.show{opacity:1}
+html[data-theme="dark"] .toast{color:#101613}
+
+@media(max-width:960px){
+  .app{grid-template-columns:1fr}
+  .side{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}
+  .side .steps{display:none}
+  .grid-2{grid-template-columns:1fr}
+  .nav-btn{flex:1 1 auto}
+}
+@media(max-width:640px){
+  .header{flex-direction:column;align-items:flex-start}
+  .themes{grid-template-columns:1fr}
+  .report-shell{padding:14px}
+}
+@supports not (background:color-mix(in srgb,white 50%,black)){
+  .banner{background:var(--paper-3)}
+  .nav-btn.active,.seg label.sel{background:var(--paper-3)}
+}
+@media print{
+  .banner,.header,.side,.toolbar,.controls-row,.hist-tools,.toast,.backdrop,.modal{display:none !important}
+  .app{display:block}
+  .panel{display:none !important}
+  #panel-report{display:block !important}
+  .report-shell{box-shadow:none;border:0;max-width:100%}
+}
+.sample-only[hidden],.sample-only.hidden,[hidden]{display:none!important}
+.wb-error{padding:18px 0;font-size:14px;line-height:1.8}
+.wb-error b{color:var(--danger)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="banner" id="wbBanner"><b>沙盒交互演示</b>：本页使用明确标注的示例数据，不会上传文件、不会调用大模型，也不会生成真实报告。返回 <a href="/">主站上传页</a>。</div>
+  <header class="header">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><i></i></div>
+      <h1>DOCVIZ 报告工作台</h1>
+      <span class="badge" id="wbBadge">DEMO</span>
+    </div>
+    <div class="header-actions">
+      <a class="btn" href="/">返回上传页</a>
+      <a class="btn solid" id="fullReportLink" href="/" target="_blank" hidden>打开完整报告</a>
+      <button type="button" class="btn" id="themeToggle">切换深浅色</button>
+    </div>
+  </header>
+  <nav class="side" aria-label="工作台导航">
+    <div class="nav-label">导航</div>
+    <button type="button" class="nav-btn active" data-panel="custom">1 · 报告定制</button>
+    <button type="button" class="nav-btn" data-panel="report">2 · 交互报告</button>
+    <button type="button" class="nav-btn sample-only" data-panel="history" hidden>3 · 历史报告</button>
+    <div class="steps">
+      <div>建议流程</div>
+      <ol>
+        <li>勾选并调整模块顺序</li>
+        <li>在交互报告中体验筛选与证据</li>
+        <li>从历史打开其他示例</li>
+      </ol>
+    </div>
+  </nav>
+  <main class="main" id="wbMain" hidden>
+    <!-- CUSTOM -->
+    <section class="panel active" id="panel-custom" aria-labelledby="t-custom">
+      <div class="panel-head">
+        <div>
+          <h2 id="t-custom">报告定制</h2>
+          <p>勾选要纳入报告的内容模块，并用拖拽或上下按钮调整顺序。偏好保存在本机，仅影响本演示。</p>
+        </div>
+        <div class="controls-row" style="margin:0">
+          <button type="button" class="btn" id="resetMods">恢复默认</button>
+          <button type="button" class="btn solid" id="goReport">查看交互报告</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>内容模块 · 可排序</h3>
+          <div class="mod-list" id="modList"></div>
+          <div class="hint">提示：可用鼠标拖拽整行，或使用右侧「上移 / 下移」。键盘用户请用按钮。</div>
+          <h3 style="margin-top:16px">呈现与风格</h3>
+          <div class="controls-row">
+            <span style="font-size:12px;color:var(--ink-3)">图表密度</span>
+            <div class="seg" id="densSeg" role="radiogroup" aria-label="图表密度">
+              <label><input type="radio" name="dens" value="compact">紧凑</label>
+              <label class="sel"><input type="radio" name="dens" value="balanced" checked>均衡</label>
+              <label><input type="radio" name="dens" value="detailed">详尽</label>
+            </div>
+          </div>
+          <div class="themes" id="themeCards">
+            <button type="button" class="theme-card sel" data-skin="paper"><div class="sw"><i style="background:#F7F4EE"></i><i style="background:#1F4A3A"></i><i style="background:#B8D45A"></i></div><b>纸感编辑</b><span>象牙纸 + 森绿</span></button>
+            <button type="button" class="theme-card" data-skin="business"><div class="sw"><i style="background:#F5F7FA"></i><i style="background:#2C4A6E"></i><i style="background:#C08A2E"></i></div><b>清爽商务</b><span>浅灰 + 靛蓝</span></button>
+            <button type="button" class="theme-card" data-skin="dark"><div class="sw"><i style="background:#121816"></i><i style="background:#5CB8A4"></i><i style="background:#C8E078"></i></div><b>深色专注</b><span>墨底柔光</span></button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>实时顺序预览</h3>
+          <ol class="live-order" id="liveOrder"></ol>
+          <div class="hint">启用中的模块将按此顺序出现在「交互报告」页。未勾选模块会灰显并跳过渲染。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORT -->
+    <section class="panel" id="panel-report" aria-labelledby="t-report">
+      <div class="panel-head">
+        <div>
+          <h2 id="t-report">交互报告</h2>
+          <p>示例文档《2026 年上半年经营分析》。点击指标数字可定位原文证据；可筛选图表、收藏批注、检索与导出预览。</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input class="search" id="reportSearch" type="search" placeholder="在报告中搜索关键词…" aria-label="搜索报告" autocomplete="off">
+        <button type="button" class="btn" id="clearSearch" title="清空搜索">清空</button>
+        <button type="button" class="btn sample-only" id="favOnly" aria-pressed="false" hidden>仅看收藏批注</button>
+        <button type="button" class="btn" id="decFont" aria-label="减小字号">A−</button>
+        <button type="button" class="btn" id="incFont" aria-label="增大字号">A+</button>
+        <button type="button" class="btn" id="toggleWidth">版心宽窄</button>
+        <button type="button" class="btn" id="openExport">导出预览</button>
+        <button type="button" class="btn sample-only" id="openFeedback" hidden>反馈这条发现</button>
+      </div>
+      <div class="search-status" id="searchStatus" role="status" aria-live="polite"></div>
+      <article class="report-shell" id="reportShell" data-skin="paper"></article>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="panel sample-only" id="panel-history" aria-labelledby="t-hist" hidden>
+      <div class="panel-head">
+        <div>
+          <h2 id="t-hist">历史报告</h2>
+          <p>以下均为示例卡片，可搜索、收藏、重命名，并打开对应示例卡片（共用演示数据）。</p>
+        </div>
+      </div>
+      <div class="hist-tools">
+        <input class="search" id="histSearch" type="search" placeholder="按标题或日期筛选…" aria-label="搜索历史">
+      </div>
+      <div class="hist-grid" id="histGrid"></div>
+      <div class="compare card" style="margin-top:16px">
+        <h3>示例对比 · 指标差额</h3>
+        <p class="hint" style="margin-top:0">对比「2026 上半年」与「2025 上半年」示例指标（演示用）。</p>
+        <table>
+          <thead><tr><th>指标</th><th>2026H1（示例）</th><th>2025H1（示例）</th><th>变化</th></tr></thead>
+          <tbody id="compareBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="backdrop" id="backdrop" hidden></div>
+<div class="modal" id="modalEv" role="dialog" aria-modal="true" aria-labelledby="evTitle" hidden>
+  <h3 id="evTitle">原文证据定位</h3>
+  <div class="mmeta" id="evMeta"></div>
+  <div class="ev-quote" id="evBody"></div>
+  <div class="hint sample-only" id="evSampleHint">示例摘录，非真实解析结果。</div>
+  <div class="mfoot"><button type="button" class="btn solid" data-close>关闭</button></div>
+</div>
+<div class="modal" id="modalAnn" role="dialog" aria-modal="true" aria-labelledby="annTitle" hidden>
+  <h3 id="annTitle">添加批注</h3>
+  <div class="mmeta">示例批注仅保存在本机浏览器。</div>
+  <label style="display:block;font-size:12px;margin-bottom:4px" for="annText">批注内容</label>
+  <textarea id="annText" rows="4" placeholder="写下你的发现或疑问…"></textarea>
+  <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px">
+    <input type="checkbox" id="annStar" checked> 同时加入收藏
+  </label>
+  <div class="mfoot">
+    <button type="button" class="btn" data-close>取消</button>
+    <button type="button" class="btn solid" id="saveAnn">保存批注</button>
+  </div>
+</div>
+<div class="modal wide" id="modalExport" role="dialog" aria-modal="true" aria-labelledby="exTitle" hidden>
+  <h3 id="exTitle">导出预览（模拟）</h3>
+  <div class="mmeta">A4 纵向示意 · 不会上传服务器。可用系统打印对话框另存为 PDF。</div>
+  <div class="print-sheet" id="printSheet"></div>
+  <div class="mfoot">
+    <button type="button" class="btn" data-close>关闭</button>
+    <button type="button" class="btn solid" id="doPrint">打印 / 另存 PDF</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  const STORE = 'docviz.demoWorkbench.v1';
+  const MODULES = [
+    {id:'summary', name:'摘要与关键发现', desc:'开篇结论与要点列表'},
+    {id:'metrics', name:'关键指标', desc:'可点击数字定位证据'},
+    {id:'charts', name:'数据图表', desc:'可筛选的示意图表'},
+    {id:'evidence', name:'原文证据', desc:'摘录与页码示意'},
+    {id:'structure', name:'文档结构', desc:'章节目录'},
+    {id:'annotations', name:'批注收藏', desc:'本机批注与星标'}
+  ];
+  const DEFAULT_ORDER = MODULES.map(m => m.id);
+
+  const SAMPLE = {
+    id:'2026h1',
+    title:'2026年上半年经营分析',
+    date:'2026-07-18',
+    tag:'示例数据',
+    summary:'上半年营业收入与净利润同比改善，华东贡献主要增量；费用率略降。现金流稳健，但原材料波动仍需关注。（本段为示例文案）',
+    findings:['收入同比 +9.4%（示例）','毛利率提升至 36.2%（示例）','经营性现金流净额转正（示例）'],
+    metrics:[
+      {id:'rev', label:'营业收入', value:'12.8', unit:'亿元', evidenceId:'e1'},
+      {id:'profit', label:'净利润', value:'1.86', unit:'亿元', evidenceId:'e2'},
+      {id:'margin', label:'毛利率', value:'36.2', unit:'%', evidenceId:'e3'},
+      {id:'east', label:'华东收入占比', value:'41', unit:'%', evidenceId:'e4'}
+    ],
+    chart:{
+      categories:['一季度','二季度','华东','华南','华北'],
+      series:{
+        revenue:[5.9,6.9,5.2,3.8,3.8],
+        profit:[0.8,1.06,0.72,0.55,0.59]
+      }
+    },
+    evidence:{
+      e1:{page:'第 12 页', quote:'「报告期内，公司实现营业收入 12.8 亿元，同比增长 9.4%。」——示例摘录'},
+      e2:{page:'第 14 页', quote:'「归属于上市公司股东的净利润 1.86 亿元，同比增长 11.2%。」——示例摘录'},
+      e3:{page:'第 15 页', quote:'「综合毛利率为 36.2%，较上年同期提升 0.8 个百分点。」——示例摘录'},
+      e4:{page:'第 21 页', quote:'「分区域看，华东地区收入占比约 41%，仍为第一大贡献来源。」——示例摘录'}
+    },
+    structure:['一、业绩综述','二、收入与利润','三、区域结构','四、风险与展望']
+  };
+
+  const HISTORY = [
+    {id:'2026h1', title:'2026年上半年经营分析', date:'2026-07-18', note:'示例 · 主演示稿'},
+    {id:'2025h1', title:'2025年上半年经营分析', date:'2025-07-20', note:'示例 · 对比基期'},
+    {id:'policy', title:'教育信息化政策要点汇编', date:'2026-03-02', note:'示例 · 多文档合并风格'},
+    {id:'scan', title:'扫描件财报 OCR 示意', date:'2026-05-11', note:'示例 · OCR 场景'}
+  ];
+
+  const COMPARE = [
+    {label:'营业收入（亿元）', a:12.8, b:11.7},
+    {label:'净利润（亿元）', a:1.86, b:1.67},
+    {label:'毛利率（%）', a:36.2, b:35.4}
+  ];
+
+  /* ---- Real report workbench (optional ?token= / ?report=) ---- */
+  const EXPECT_REAL = new URLSearchParams(location.search).has('token') || new URLSearchParams(location.search).has('report');
+  let ACTIVE = SAMPLE;
+  let WB_MODE = EXPECT_REAL ? 'loading' : 'sample'; // loading | sample | real
+  let WB_META = {};
+
+  function fmtNum(v){
+    if(v===null || v===undefined || v==='') return '—';
+    if(typeof v === 'number'){
+      if(Math.abs(v) >= 10000) return String(Math.round(v));
+      return (Math.round(v*100)/100).toString();
+    }
+    return String(v);
+  }
+
+  function asArr(x){
+    if(Array.isArray(x)) return x;
+    if(x && typeof x === 'object'){
+      if(Array.isArray(x.items)) return x.items;
+      if(Array.isArray(x.list)) return x.list;
+      if(Array.isArray(x.top)) return x.top;
+    }
+    return [];
+  }
+  function adaptResult(result){
+    const doc = result.doc || {};
+    const ov = result.overview || {};
+    const insights = result.insights || {};
+    const cov = result.coverage || {};
+    const plan = result.chart_plan || {};
+    const findings = asArr(plan.findings);
+    const sets = asArr(plan.recordsets);
+    const roster = result.roster || {};
+    const schools = asArr((roster.school || {}).top).slice(0, 6);
+    const kw = asArr((result.keywords || {}).top).slice(0, 8);
+    const excerpts = asArr(result.excerpts);
+
+    const findingsText = findings.slice(0, 6).map(f => {
+      const claim = f.claim || f.title || '';
+      return claim.length > 80 ? claim.slice(0, 78) + '…' : claim;
+    }).filter(Boolean);
+    if(!findingsText.length && insights.overview){
+      findingsText.push(insights.overview);
+    }
+
+    const metrics = [];
+    if(ov.char_total!=null) metrics.push({id:'chars', label:'总字数', value:fmtNum(ov.char_total), unit:'字', evidenceId:'e0'});
+    if(cov.facts!=null) metrics.push({id:'facts', label:'可计量事实', value:fmtNum(cov.facts), unit:'条', evidenceId:'e0'});
+    if(doc.chapters) metrics.push({id:'ch', label:'章节', value:fmtNum((doc.chapters||[]).length), unit:'个', evidenceId:'e0'});
+    if(schools[0]) metrics.push({id:'sch', label:'立项最多高校', value:String(schools[0].name||schools[0].school||'—'), unit:(schools[0].count!=null?(' '+schools[0].count+'项'):''), evidenceId:'e0'});
+    if(metrics.length < 2 && kw[0]) metrics.push({id:'kw', label:'高频词', value:kw[0].word, unit:'', evidenceId:'e0'});
+    while(metrics.length < 1){ metrics.push({id:'n', label:'文档', value:doc.type||'—', unit:'', evidenceId:'e0'}); }
+
+    // evidence from excerpts, else table/triples preview rows
+    const evidence = {};
+    let ei = 0;
+    excerpts.slice(0, 8).forEach(ex => {
+      const id = 'e'+(ei++);
+      evidence[id] = {page: ex.chapter || '摘录', quote: ex.text || ''};
+    });
+    if(!Object.keys(evidence).length){
+      const prefer = sets.find(s => s.source === 'triples') || sets.find(s => s.source === 'table') || sets[0];
+      (prefer && prefer.preview || []).slice(0, 10).forEach(row => {
+        const id = 'e'+(ei++);
+        const parts = [];
+        Object.keys(row||{}).slice(0,6).forEach(k => { if(row[k]!==''&&row[k]!=null) parts.push(k+'：'+row[k]); });
+        evidence[id] = {
+          page: (prefer && prefer.name) || '记录',
+          quote: parts.join(' · ')
+        };
+      });
+    }
+    if(!Object.keys(evidence).length){
+      evidence.e0 = {page:'说明', quote:'本报告暂无摘录/事实预览行可展示。请打开完整 HTML 报告查看。'};
+    }
+    // point metrics at first evidence
+    const firstEv = Object.keys(evidence)[0];
+    metrics.forEach(m => { m.evidenceId = firstEv; });
+
+    // chart series: prefer school counts, else keyword counts
+    let categories = [], seriesA = [], seriesB = [], filterA = 'revenue', filterB = 'profit', labelA='系列A', labelB='系列B';
+    if(schools.length){
+      categories = schools.map(s => String(s.name||s.school||'').slice(0,8));
+      seriesA = schools.map(s => Number(s.count)||0);
+      seriesB = [];
+      labelA = '立项数'; labelB = '';
+    } else if(kw.length){
+      categories = kw.map(k => k.word);
+      seriesA = kw.map(k => Number(k.count)||0);
+      seriesB = [];
+      labelA = '词频'; labelB = '';
+    } else if(findings.length){
+      categories = findings.slice(0,5).map((f,i)=> (f.title||('发现'+(i+1))).slice(0,10));
+      seriesA = findings.slice(0,5).map(f => Number(f.salience)||1);
+      seriesB = [];
+      labelA = '显著度'; labelB = '';
+    } else {
+      categories = ['暂无数据']; seriesA = [0]; seriesB = [];
+    }
+
+    const structure = (doc.chapters||[]).map(c => c.title || '').filter(Boolean);
+    return {
+      id: 'real',
+      title: doc.title || doc.name || '真实分析报告',
+      date: (result.generated_at || '').slice(0, 16) || '—',
+      tag: '真实报告',
+      summary: insights.overview || insights.structure || ('来自「'+(doc.name||'文档')+'」的真实分析结果。'),
+      findings: findingsText.length ? findingsText : ['（本份结果暂无自动结论句，请结合指标与证据查看）'],
+      metrics,
+      chart: { categories, series: { revenue: seriesA, profit: seriesB }, labels: { revenue: labelA, profit: labelB } },
+      evidence,
+      structure: structure.length ? structure : ['（无章节结构）'],
+      _raw: result
+    };
+  }
+
+  function applyWorkbenchChrome(){
+    const banner = document.getElementById('wbBanner');
+    const badge = document.getElementById('wbBadge');
+    if(WB_MODE === 'real'){
+      const name = (ACTIVE && ACTIVE.title) || '真实报告';
+      const src = WB_META.source || '';
+      if(banner) banner.innerHTML = '<b>真实报告工作台</b>：正在展示刚分析的真实结果「'+escapeHtml(name)+'」'
+        + (WB_META.report ? '（'+escapeHtml(WB_META.report)+'）' : '')
+        + '。模块勾选/顺序/搜索作用于本页预览；完整图表以单文件 HTML 为准。 '
+        + '返回 <a href="/">主站上传页</a>'
+        + (WB_META.report ? ' · <a href="/report/'+encodeURIComponent(WB_META.report)+'" target="_blank">打开完整报告</a>' : '');
+      if(badge){ badge.textContent = '真实'; badge.style.background = 'color-mix(in srgb, var(--teal) 35%, transparent)'; }
+      $('#panel-history').hidden = true;
+      $all('.sample-only').forEach(el => { el.hidden = true; });
+      state.enabled.annotations = false;
+      if(state.order.includes('annotations')) state.order = state.order.filter(id => id !== 'annotations');
+      $('#panel-custom .panel-head p').textContent = '调整本页报告的模块、顺序与阅读样式；重新上传生成时请在首页设置报告选项。';
+      $('#t-report').nextElementSibling.textContent = '检索本份真实分析；数字可定位已解析摘录。完整图表请打开完整报告。';
+      const full = $('#fullReportLink');
+      if(full && WB_META.report){ full.href='/report/'+encodeURIComponent(WB_META.report); full.hidden=false; }
+      // history panel honesty
+      const histP = document.querySelector('#panel-history .panel-head p');
+      if(histP) histP.innerHTML = '<b>演示：</b>历史列表仍是示例卡片，不会替换当前真实报告。批注未持久化到服务器。';
+      const annHint = '演示：批注仅保存在本机浏览器，未与该真实报告在服务端关联。';
+      // soft-disable treating history open as switching real dataset
+    } else if(WB_MODE === 'sample') {
+      $('#wbMain').hidden = false;
+      if(banner) banner.innerHTML = '<b>沙盒交互演示</b>：本页使用明确标注的示例数据，不会上传文件、不会调用大模型，也不会生成真实报告。返回 <a href="/">主站上传页</a>。';
+      if(badge){ badge.textContent = 'DEMO'; badge.style.background = ''; }
+    }
+  }
+
+  async function bootRealWorkbench(){
+    const params = new URLSearchParams(location.search);
+    const token = params.get('token');
+    const report = params.get('report');
+    if(!token && !report){ $('#wbMain').hidden = false; applyWorkbenchChrome(); return; }
+    const q = token ? ('token='+encodeURIComponent(token)) : ('report='+encodeURIComponent(report));
+    try{
+      const res = await fetch('/api/workbench?'+q);
+      const data = await res.json();
+      if(!res.ok || !data.ok || !data.result){
+        WB_MODE = 'error'; ACTIVE = null;
+        $('#wbMain').hidden = true;
+        $('#wbBanner').innerHTML = '<div class="wb-error"><b>无法加载真实报告</b>：'+escapeHtml(String(data.detail||data.message||res.status))+'。未显示示例数据，请返回首页重新分析，或使用报告文件名重新打开。 <a href="/">返回上传页</a></div>';
+        $('#wbBadge').textContent = '加载失败';
+        return;
+      }
+      WB_MODE = 'real';
+      WB_META = {token: data.token, report: data.report, source: data.source};
+      ACTIVE = adaptResult(data.result);
+      // Prefer modules from report_options if present
+      const ro = (data.result.report_options)||{};
+      state.order = state.order.filter(id => id !== 'annotations');
+      state.enabled.annotations = false;
+      if(Array.isArray(ro.modules) && ro.modules.length){
+        const mods = ro.modules.filter(id => DEFAULT_ORDER.includes(id));
+        // keep annotations module available but off by default for real
+        state.order = mods.concat(DEFAULT_ORDER.filter(id => !mods.includes(id)));
+        DEFAULT_ORDER.forEach(id => { state.enabled[id] = mods.includes(id); });
+        state.enabled.annotations = false;
+      }
+      if(ro.theme) state.skin = (ro.theme==='dark'||ro.theme==='business'||ro.theme==='paper') ? ro.theme : state.skin;
+      if(ro.density) state.density = ro.density;
+      $('#wbMain').hidden = false;
+      applyWorkbenchChrome();
+      renderModList(); applySkinControls(); renderReport();
+      // jump to interactive report panel
+      showPanel('report');
+      toast('已加载真实报告到工作台');
+    }catch(e){
+      console.error(e);
+      WB_MODE = 'error'; ACTIVE = null;
+      $('#wbMain').hidden = true;
+      $('#wbBanner').innerHTML = '<div class="wb-error"><b>真实报告加载失败</b>：'+escapeHtml(String(e))+'。未显示示例数据。 <a href="/">返回上传页重新分析</a></div>';
+      $('#wbBadge').textContent = '加载失败';
+    }
+  }
+
+
+  const defaults = () => ({
+    order: DEFAULT_ORDER.slice(),
+    enabled: Object.fromEntries(DEFAULT_ORDER.map(id => [id, true])),
+    density:'balanced',
+    skin:'paper',
+    annotations:[],
+    histFav:{},
+    histNames:{},
+    font:15,
+    wide:false,
+    chartFilter:'revenue',
+    chartType:'bar'
+  });
+
+  let state = load();
+  let dragId = null;
+  let editingAnn = null;
+  let activeHistoryId = '2026h1';
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORE);
+      if(!raw) return defaults();
+      const o = JSON.parse(raw);
+      const d = defaults();
+      return Object.assign(d, o, {
+        order: Array.isArray(o.order) && o.order.length ? o.order : d.order,
+        enabled: Object.assign({}, d.enabled, o.enabled||{}),
+        annotations: Array.isArray(o.annotations) ? o.annotations : [],
+        histFav: o.histFav || {},
+        histNames: o.histNames || {}
+      });
+    }catch(e){ return defaults(); }
+  }
+  function save(){ try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){} }
+
+  function $(sel, root){ return (root||document).querySelector(sel); }
+  function $all(sel, root){ return Array.from((root||document).querySelectorAll(sel)); }
+
+  /* nav */
+  function showPanel(name){
+    $all('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-'+name));
+    $all('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.panel === name));
+    if(name === 'report') renderReport();
+    if(name === 'history') renderHistory();
+  }
+  $all('.nav-btn').forEach(b => b.addEventListener('click', () => showPanel(b.dataset.panel)));
+  $('#goReport').addEventListener('click', () => showPanel('report'));
+  $('#themeToggle').addEventListener('click', () => {
+    const el = document.documentElement;
+    el.setAttribute('data-theme', el.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  /* modules UI */
+  function moduleById(id){ return MODULES.find(m => m.id === id); }
+
+  function renderModList(){
+    const box = $('#modList');
+    box.innerHTML = '';
+    state.order.forEach((id, idx) => {
+      const m = moduleById(id); if(!m) return;
+      const row = document.createElement('div');
+      row.className = 'mod';
+      row.draggable = true;
+      row.dataset.id = id;
+      row.innerHTML =
+        '<span class="handle" aria-hidden="true">⋮⋮</span>'+
+        '<label><input type="checkbox" '+(state.enabled[id]?'checked':'')+'>'+
+        '<span><b>'+m.name+'</b><small>'+m.desc+'</small></span></label>'+
+        '<div class="ord">'+
+          '<button type="button" data-move="up" aria-label="上移 '+m.name+'" '+(idx===0?'disabled':'')+'>▲</button>'+
+          '<button type="button" data-move="down" aria-label="下移 '+m.name+'" '+(idx===state.order.length-1?'disabled':'')+'>▼</button>'+
+        '</div>';
+      const cb = row.querySelector('input');
+      cb.addEventListener('change', () => { state.enabled[id] = cb.checked; save(); syncOrderPreview(); renderReport(); });
+      row.querySelector('[data-move="up"]').addEventListener('click', () => moveMod(id, -1));
+      row.querySelector('[data-move="down"]').addEventListener('click', () => moveMod(id, 1));
+      row.addEventListener('dragstart', e => { dragId = id; row.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; });
+      row.addEventListener('dragend', () => { dragId=null; row.classList.remove('dragging'); $all('.mod').forEach(x=>x.classList.remove('drag-over')); });
+      row.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect='move'; });
+      row.addEventListener('drop', e => {
+        e.preventDefault();
+        if(!dragId || dragId === id) return;
+        const from = state.order.indexOf(dragId);
+        const to = state.order.indexOf(id);
+        state.order.splice(from,1);
+        state.order.splice(to,0,dragId);
+        save(); renderModList(); syncOrderPreview();
+      });
+      box.appendChild(row);
+    });
+    syncOrderPreview();
+  }
+
+  function moveMod(id, dir){
+    const i = state.order.indexOf(id);
+    const j = i + dir;
+    if(j<0 || j>=state.order.length) return;
+    const t = state.order[i]; state.order[i]=state.order[j]; state.order[j]=t;
+    save(); renderModList(); syncOrderPreview();
+  }
+
+  function syncOrderPreview(){
+    const ol = $('#liveOrder');
+    ol.innerHTML = state.order.map(id => {
+      const m = moduleById(id);
+      const on = !!state.enabled[id];
+      return '<li class="'+(on?'':'off')+'">'+(m?m.name:id)+(on?'':'（未启用）')+'</li>';
+    }).join('');
+  }
+
+  $('#resetMods').addEventListener('click', () => {
+    const keepAnn = state.annotations;
+    const keepFav = state.histFav;
+    const keepNames = state.histNames;
+    state = defaults();
+    state.annotations = keepAnn;
+    state.histFav = keepFav;
+    state.histNames = keepNames;
+    save(); renderModList(); applySkinControls(); renderReport();
+    toast('已恢复模块与呈现默认设置（批注保留）');
+  });
+
+  /* density + skin */
+  function applySkinControls(){
+    $all('#densSeg label').forEach(lab => {
+      const inp = lab.querySelector('input');
+      const on = inp.value === state.density;
+      inp.checked = on; lab.classList.toggle('sel', on);
+    });
+    $all('#themeCards .theme-card').forEach(btn => {
+      btn.classList.toggle('sel', btn.dataset.skin === state.skin);
+    });
+    const shell = $('#reportShell');
+    if(shell) shell.dataset.skin = state.skin;
+  }
+  $('#densSeg').addEventListener('change', e => {
+    if(e.target.name!=='dens') return;
+    state.density = e.target.value;
+    $all('#densSeg label').forEach(l => l.classList.toggle('sel', l.querySelector('input').checked));
+    save(); renderReport();
+  });
+  $('#themeCards').addEventListener('click', e => {
+    const btn = e.target.closest('.theme-card'); if(!btn) return;
+    state.skin = btn.dataset.skin; save(); applySkinControls(); renderReport();
+  });
+
+  /* report render */
+  function enabledOrdered(){ return state.order.filter(id => state.enabled[id]); }
+
+  function renderReport(){
+    const root = $('#reportShell');
+    root.dataset.skin = state.skin;
+    root.style.setProperty('--read-size', state.font+'px');
+    document.documentElement.style.setProperty('--read-size', state.font+'px');
+    document.documentElement.style.setProperty('--read-width', state.wide ? '920px' : '720px');
+
+    const q = ($('#reportSearch').value || '').trim();
+    const favOnly = $('#favOnly').getAttribute('aria-pressed') === 'true';
+    let html = '<div class="sample-tag">'+(WB_MODE==='real'?'真实报告 · REAL':'示例数据 · SAMPLE')+'</div>';
+    const hist = HISTORY.find(h => h.id === activeHistoryId) || HISTORY[0];
+    const title = (WB_MODE==='real') ? ACTIVE.title : (state.histNames[hist.id] || hist.title);
+    html += '<h3 class="rtitle">'+escapeHtml(title)+'</h3>';
+    if(WB_MODE==='real'){
+      html += '<div class="meta">真实分析 · '+escapeHtml(ACTIVE.date)+' · '+escapeHtml(ACTIVE.tag||'真实报告')+' · 数据来自 /api/workbench</div>';
+    } else {
+      html += '<div class="meta">生成示意 · '+hist.date+' · '+escapeHtml(hist.note)+' · 统一演示数据，非真实解析</div>';
+    }
+
+    enabledOrdered().forEach(id => {
+      if(id==='summary'){
+        html += '<section class="sec" data-sec="summary"><h4>摘要与关键发现</h4>';
+        html += '<p>'+ACTIVE.summary+'</p><ul>'+ACTIVE.findings.map(f=>'<li>'+f+'</li>').join('')+'</ul></section>';
+      }
+      if(id==='metrics'){
+        html += '<section class="sec" data-sec="metrics"><h4>关键指标</h4><div class="metrics">';
+        ACTIVE.metrics.forEach(m => {
+          html += '<div class="metric"><div class="l">'+m.label+'</div>'+
+            '<button type="button" class="num" data-ev="'+m.evidenceId+'" aria-label="查看 '+m.label+' 的原文证据">'+m.value+'</button>'+
+            '<span style="font-size:.8em;opacity:.7"> '+m.unit+'</span></div>';
+        });
+        html += '</div><div class="hint">'+(WB_MODE==='real'?'点击数字打开已解析的证据摘录。':'点击数字打开证据抽屉（示例页码与摘录）。')+'</div></section>';
+      }
+      if(id==='charts'){
+        const h = state.density==='compact'?140: state.density==='detailed'?220:180;
+        html += '<section class="sec" data-sec="charts"><h4>数据图表</h4>';
+        const clab = (ACTIVE.chart && ACTIVE.chart.labels) || {};
+        const hasSecondSeries = !!(ACTIVE.chart && ACTIVE.chart.series.profit && ACTIVE.chart.series.profit.length);
+        html += '<div class="chips" role="group" aria-label="指标筛选">'+
+          '<button type="button" class="chip '+(state.chartFilter==='revenue'?'on':'')+'" data-cf="revenue">'+(clab.revenue||'营业收入')+'</button>'+
+          '<button type="button" class="chip '+(state.chartFilter==='profit'?'on':'')+'" data-cf="profit">'+(clab.profit||'净利润')+'</button></div>';
+        html += '<div class="chips" role="group" aria-label="图表类型">'+
+          '<button type="button" class="chip '+(state.chartType==='bar'?'on':'')+'" data-ct="bar">柱状</button>'+
+          '<button type="button" class="chip '+(state.chartType==='line'?'on':'')+'" data-ct="line">折线</button>'+
+          '<button type="button" class="btn" id="dlChart" style="margin-left:4px">下载图表 PNG</button></div>';
+        html += '<div class="chart-wrap" id="chartWrap"><div class="tip" id="chartTip"></div>'+buildChartSVG(h)+'</div>';
+        html += '<div class="hint">'+(WB_MODE==='real'?'真实解析数据，可切换柱/线；悬停查看数值。':'示例序列，可切换指标与柱/线；悬停查看数值。')+'</div></section>';
+      }
+      if(id==='evidence'){
+        html += '<section class="sec" data-sec="evidence"><h4>原文证据</h4>';
+        Object.keys(ACTIVE.evidence).forEach(k => {
+          const e = ACTIVE.evidence[k];
+          html += '<div class="ev-quote"><div class="mmeta">'+e.page+'</div>'+e.quote+'</div>';
+        });
+        html += '</section>';
+      }
+      if(id==='structure'){
+        html += '<section class="sec struct" data-sec="structure"><h4>文档结构</h4><ol>'+
+          ACTIVE.structure.map(s=>'<li>'+s+'</li>').join('')+'</ol></section>';
+      }
+      if(id==='annotations'){
+        html += '<section class="sec" data-sec="annotations"><h4>批注收藏</h4>';
+        html += '<div class="controls-row" style="margin-top:0"><button type="button" class="btn solid" id="addAnn">新建批注</button></div>';
+        html += '<div class="ann-list" id="annList"></div></section>';
+      }
+    });
+
+    if(!enabledOrdered().length){
+      html += '<p class="hint">未启用任何模块。请回到「报告定制」勾选内容。</p>';
+    }
+    root.innerHTML = html;
+
+    // bind chart filters
+    $all('[data-cf]', root).forEach(b => b.addEventListener('click', () => { state.chartFilter=b.dataset.cf; save(); renderReport(); }));
+    $all('[data-ct]', root).forEach(b => b.addEventListener('click', () => { state.chartType=b.dataset.ct; save(); renderReport(); }));
+    $all('[data-ev]', root).forEach(b => b.addEventListener('click', () => openEvidence(b.dataset.ev)));
+    const dl = $('#dlChart', root); if(dl) dl.addEventListener('click', downloadChartPNG);
+    const add = $('#addAnn', root); if(add) add.addEventListener('click', () => openAnnModal(null));
+    bindChartHover();
+    renderAnnList(favOnly);
+    applySearchFilter(q);
+  }
+
+  function buildChartSVG(height){
+    const cats = ACTIVE.chart.categories;
+    const data = ACTIVE.chart.series[state.chartFilter] || ACTIVE.chart.series.revenue;
+    const W=560, H=height, pad=36;
+    const max = Math.max.apply(null, data)*1.15 || 1;
+    const color = state.chartFilter==='profit' ? '#C08A2E' : '#2E7A6A';
+    let s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(WB_MODE==='real'?'真实分析图表':'示例图表')+'">';
+    s += '<line x1="'+pad+'" y1="'+(H-pad)+'" x2="'+(W-12)+'" y2="'+(H-pad)+'" stroke="currentColor" stroke-opacity=".25"/>';
+    s += '<line x1="'+pad+'" y1="12" x2="'+pad+'" y2="'+(H-pad)+'" stroke="currentColor" stroke-opacity=".25"/>';
+    const n=data.length, gap=10;
+    const inner=W-pad-20, bw=(inner/n)-gap;
+    if(state.chartType==='bar'){
+      data.forEach((v,i)=>{
+        const bh=((H-pad-12)*v/max);
+        const x=pad+12+i*(bw+gap), y=H-pad-bh;
+        s += '<rect class="bar" data-i="'+i+'" data-v="'+v+'" x="'+x+'" y="'+y+'" width="'+bw+'" height="'+bh+'" fill="'+color+'" opacity=".85"></rect>';
+      });
+    } else {
+      let d='';
+      data.forEach((v,i)=>{
+        const x=pad+12+i*(bw+gap)+bw/2;
+        const y=H-pad-((H-pad-12)*v/max);
+        d += (i?'L':'M')+x+' '+y+' ';
+        s += '<circle class="bar" data-i="'+i+'" data-v="'+v+'" cx="'+x+'" cy="'+y+'" r="4.5" fill="'+color+'"></circle>';
+      });
+      s += '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2"/>';
+    }
+    cats.forEach((c,i)=>{
+      const x=pad+12+i*(bw+gap)+bw/2;
+      s += '<text x="'+x+'" y="'+(H-12)+'" text-anchor="middle" font-size="10" fill="currentColor" opacity=".65">'+c+'</text>';
+    });
+    s += '</svg>';
+    return s;
+  }
+
+  function bindChartHover(){
+    const wrap = $('#chartWrap'); if(!wrap) return;
+    const tip = $('#chartTip');
+    $all('.bar', wrap).forEach(el => {
+      el.addEventListener('mousemove', e => {
+        const i = +el.dataset.i; const v = el.dataset.v;
+        const label = ACTIVE.chart.categories[i];
+        const clab = (ACTIVE.chart.labels||{});
+        const name = state.chartFilter==='profit'?(clab.profit||'系列B'):(clab.revenue||'系列A');
+        tip.textContent = label+' · '+name+' '+v;
+        const rect = wrap.getBoundingClientRect();
+        tip.style.left = (e.clientX - rect.left)+'px';
+        tip.style.top = (e.clientY - rect.top)+'px';
+        tip.classList.add('show');
+      });
+      el.addEventListener('mouseleave', () => tip.classList.remove('show'));
+    });
+  }
+
+  function downloadChartPNG(){
+    const svg = $('#chartWrap svg'); if(!svg) return;
+    const xml = new XMLSerializer().serializeToString(svg);
+    const blob = new Blob([xml], {type:'image/svg+xml;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1120; canvas.height = 400;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFcf7'; ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      URL.revokeObjectURL(url);
+      const a = document.createElement('a');
+      a.download = (WB_MODE==='real'?'docviz-report-chart.png':'docviz-demo-chart.png');
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      toast(WB_MODE==='real'?'已下载报告图表 PNG':'已下载示例图表 PNG（本地文件）');
+    };
+    img.src = url;
+  }
+
+  function openEvidence(id){
+    const e = ACTIVE.evidence[id]; if(!e) return;
+    $('#evMeta').textContent = e.page + (WB_MODE==='real'?' · 已解析摘录':' · 示例定位');
+    $('#evBody').textContent = e.quote;
+    $('#evSampleHint').hidden = WB_MODE==='real';
+    openModal('modalEv');
+  }
+
+  function renderAnnList(favOnly){
+    const box = $('#annList'); if(!box) return;
+    let list = state.annotations.slice().sort((a,b)=>b.ts-a.ts);
+    if(favOnly) list = list.filter(a => a.star);
+    if(!list.length){
+      box.innerHTML = '<div class="hint">'+(favOnly?'没有收藏批注。':'尚无批注，点击「新建批注」。')+'</div>';
+      return;
+    }
+    box.innerHTML = list.map(a =>
+      '<div class="ann" data-id="'+a.id+'"><div class="ah"><strong>'+(a.star?'<span class="star">★ </span>':'')+escapeHtml(a.text.slice(0,40))+(a.text.length>40?'…':'')+'</strong>'+
+      '<span><button type="button" class="btn" data-edit="'+a.id+'">编辑</button> '+
+      '<button type="button" class="btn" data-del="'+a.id+'">删除</button></span></div>'+
+      '<div>'+escapeHtml(a.text)+'</div>'+
+      '<div class="mmeta">'+new Date(a.ts).toLocaleString('zh-CN',{hour12:false})+'</div></div>'
+    ).join('');
+    $all('[data-edit]', box).forEach(b => b.addEventListener('click', () => openAnnModal(b.dataset.edit)));
+    $all('[data-del]', box).forEach(b => b.addEventListener('click', () => {
+      state.annotations = state.annotations.filter(x => x.id !== b.dataset.del);
+      save(); renderAnnList($('#favOnly').getAttribute('aria-pressed')==='true');
+      toast('已删除批注');
+    }));
+  }
+
+  function openAnnModal(id){
+    editingAnn = id;
+    const a = state.annotations.find(x => x.id === id);
+    $('#annTitle').textContent = a ? '编辑批注' : '添加批注';
+    $('#annText').value = a ? a.text : '';
+    $('#annStar').checked = a ? !!a.star : true;
+    openModal('modalAnn');
+    setTimeout(() => $('#annText').focus(), 50);
+  }
+  $('#saveAnn').addEventListener('click', () => {
+    const text = $('#annText').value.trim();
+    if(!text){ toast('请填写批注内容'); return; }
+    const star = $('#annStar').checked;
+    if(editingAnn){
+      const a = state.annotations.find(x => x.id === editingAnn);
+      if(a){ a.text=text; a.star=star; a.ts=Date.now(); }
+    } else {
+      state.annotations.push({id:'a'+Date.now(), text, star, ts:Date.now()});
+    }
+    save(); closeModals(); renderReport(); toast('批注已保存在本机');
+  });
+
+  function normSearch(s){
+    // 忽略空白：「第21页」应命中示例里的「第 21 页」
+    return String(s || '').toLowerCase().replace(/\s+/g, '');
+  }
+  function setSearchStatus(html, kind){
+    const el = $('#searchStatus');
+    if(!el) return;
+    el.className = 'search-status' + (kind ? ' ' + kind : '');
+    el.innerHTML = html || '';
+  }
+  function applySearchFilter(q){
+    const root = $('#reportShell');
+    const oldEmpty = $('#searchEmpty', root); if(oldEmpty) oldEmpty.remove();
+    if(!q){
+      $all('.sec', root).forEach(s => s.classList.remove('hit-hide'));
+      setSearchStatus('', '');
+      return;
+    }
+    const needle = normSearch(q);
+    let visible = 0, hitMarks = 0;
+    $all('.sec', root).forEach(sec => {
+      const hit = normSearch(sec.textContent).indexOf(needle) !== -1;
+      sec.classList.toggle('hit-hide', !hit);
+      if(hit) visible++;
+    });
+    if(enabledOrdered().length && visible === 0){
+      root.insertAdjacentHTML('beforeend',
+        '<div class="hint" id="searchEmpty" role="status" style="padding:24px 0">没有找到“'+escapeHtml(q)+'”相关内容，请尝试其他关键词或点击「清空」。</div>');
+      setSearchStatus('无结果：未匹配到「'+escapeHtml(q)+'」', 'empty');
+      return;
+    }
+    // 高亮：查询去空白后按字拼接，字间允许原文空白（第21页 ↔ 第 21 页）
+    const chars = Array.from(String(q).replace(/\s+/g, ''));
+    const reLoose = chars.length
+      ? new RegExp('(' + chars.map(escapeReg).join('\\s*') + ')', 'ig')
+      : null;
+    $all('.sec:not(.hit-hide)', root).forEach(sec => {
+      sec.querySelectorAll('p,li,.ev-quote,.mmeta,.l,h4').forEach(node => {
+        if(node.querySelector('button,input,svg,.mark-hl')) return;
+        const raw = node.textContent;
+        if(normSearch(raw).indexOf(needle) === -1) return;
+        if(!reLoose) return;
+        const html = escapeHtml(raw).replace(reLoose, function(m){
+          hitMarks++;
+          return '<span class="mark-hl">' + m + '</span>';
+        });
+        if(html.indexOf('mark-hl') !== -1) node.innerHTML = html;
+      });
+    });
+    const total = $all('.sec', root).length;
+    setSearchStatus('找到 <b>' + Math.max(hitMarks, visible) + '</b> 处相关 · 显示 ' + visible + ' / ' + total + ' 个模块', 'ok');
+  }
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function escapeReg(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+
+  let searchTimer=null;
+  $('#reportSearch').addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer=setTimeout(() => renderReport(), 120);
+  });
+  $('#clearSearch').addEventListener('click', () => {
+    $('#reportSearch').value = '';
+    renderReport();
+    $('#reportSearch').focus();
+  });
+  $('#favOnly').addEventListener('click', () => {
+    const on = $('#favOnly').getAttribute('aria-pressed')!=='true';
+    $('#favOnly').setAttribute('aria-pressed', on?'true':'false');
+    $('#favOnly').textContent = on ? '显示全部批注' : '仅看收藏批注';
+    renderAnnList(on);
+  });
+  $('#incFont').addEventListener('click', () => { state.font=Math.min(20, state.font+1); save(); renderReport(); });
+  $('#decFont').addEventListener('click', () => { state.font=Math.max(12, state.font-1); save(); renderReport(); });
+  $('#toggleWidth').addEventListener('click', () => { state.wide=!state.wide; save(); renderReport(); });
+
+  /* export / feedback */
+  $('#openExport').addEventListener('click', () => {
+    $('#exTitle').textContent = WB_MODE==='real' ? '打印真实报告摘要' : '导出预览（模拟）';
+    const sheet = $('#printSheet');
+    sheet.innerHTML = '<div style="font-size:10px;color:#888;margin-bottom:8px">'+(WB_MODE==='real'?'真实报告摘要':'A4 纵向示意 · 示例数据')+'</div>'+
+      '<div style="font-family:serif;font-size:18px;font-weight:600;margin-bottom:6px">'+ACTIVE.title+'</div>'+
+      '<div style="font-size:11px;color:#666;margin-bottom:12px">'+ACTIVE.date+(WB_MODE==='real'?' · 真实报告':' · 示例')+'</div>'+
+      '<p style="font-size:12px;line-height:1.6">'+ACTIVE.summary+'</p>'+
+      '<ul style="font-size:12px">'+ACTIVE.findings.map(f=>'<li>'+f+'</li>').join('')+'</ul>'+
+      '<p style="font-size:11px;color:#999;margin-top:16px">此为浏览器预览。点击「打印 / 另存 PDF」将打开系统打印对话框；不会上传到服务器。</p>';
+    openModal('modalExport');
+  });
+  $('#doPrint').addEventListener('click', () => { window.print(); });
+  $('#openFeedback').addEventListener('click', () => {
+    toast('已记录本地反馈确认（演示）：不会发送到外部服务器');
+  });
+
+  /* history */
+  function renderHistory(){
+    const q = ($('#histSearch').value||'').trim().toLowerCase();
+    const grid = $('#histGrid');
+    grid.innerHTML = HISTORY.filter(h => {
+      const title = state.histNames[h.id] || h.title;
+      return !q || title.toLowerCase().indexOf(q)!==-1 || h.date.indexOf(q)!==-1;
+    }).map(h => {
+      const title = state.histNames[h.id] || h.title;
+      const fav = !!state.histFav[h.id];
+      return '<article class="hcard" data-id="'+h.id+'">'+
+        '<h4>'+(fav?'★ ':'')+escapeHtml(title)+'</h4>'+
+        '<div class="hm">'+h.date+' · '+escapeHtml(h.note)+' · <b>示例</b></div>'+
+        '<div class="ha">'+
+          '<button type="button" class="btn solid" data-open="'+h.id+'">打开示例</button>'+
+          '<button type="button" class="btn" data-fav="'+h.id+'">'+(fav?'取消收藏':'收藏')+'</button>'+
+          '<button type="button" class="btn" data-ren="'+h.id+'">重命名</button>'+
+        '</div></article>';
+    }).join('') || '<div class="hint">没有匹配的示例报告。</div>';
+
+    $all('[data-open]', grid).forEach(b => b.addEventListener('click', () => {
+      if(WB_MODE==='real'){
+        toast('演示：历史卡片不会替换当前真实报告');
+        return;
+      }
+      activeHistoryId = b.dataset.open;
+      toast('已打开所选示例卡片（共用演示数据）');
+      showPanel('report');
+      window.scrollTo({top:0,behavior:'smooth'});
+    }));
+    $all('[data-fav]', grid).forEach(b => b.addEventListener('click', () => {
+      state.histFav[b.dataset.fav] = !state.histFav[b.dataset.fav];
+      save(); renderHistory();
+    }));
+    $all('[data-ren]', grid).forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.ren;
+      const cur = state.histNames[id] || (HISTORY.find(x=>x.id===id)||{}).title || '';
+      const nv = prompt('重命名示例报告（仅本机）', cur);
+      if(nv===null) return;
+      const name = nv.trim();
+      if(!name){ toast('名称不能为空'); return; }
+      state.histNames[id]=name; save(); renderHistory(); toast('已重命名（本机）');
+    }));
+
+    const tb = $('#compareBody');
+    tb.innerHTML = COMPARE.map(r => {
+      const d = +(r.a - r.b).toFixed(2);
+      const cls = d>=0?'delta-up':'delta-down';
+      const sign = d>0?'+':'';
+      return '<tr><td>'+r.label+'</td><td>'+r.a+'</td><td>'+r.b+'</td><td class="'+cls+'">'+sign+d+'</td></tr>';
+    }).join('');
+  }
+  $('#histSearch').addEventListener('input', () => renderHistory());
+
+  /* modals */
+  function openModal(id){
+    closeModals();
+    const m = document.getElementById(id);
+    const bd = $('#backdrop');
+    m.hidden=false; bd.hidden=false;
+    requestAnimationFrame(()=>{ m.classList.add('open'); bd.classList.add('open'); });
+  }
+  function closeModals(){
+    $all('.modal').forEach(m => { m.classList.remove('open'); m.hidden=true; });
+    const bd=$('#backdrop'); bd.classList.remove('open'); bd.hidden=true;
+  }
+  $('#backdrop').addEventListener('click', closeModals);
+  $all('[data-close]').forEach(b => b.addEventListener('click', closeModals));
+  document.addEventListener('keydown', e => { if(e.key==='Escape') closeModals(); });
+
+  function toast(msg){
+    const t=$('#toast'); t.textContent=msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'), 2600);
+  }
+
+  // init
+  renderModList();
+  applySkinControls();
+  if(EXPECT_REAL){
+    $('#wbMain').hidden = true;
+    $('#wbBanner').innerHTML = '<b>正在加载真实报告…</b>';
+    $('#wbBadge').textContent = '加载中';
+  }else{
+    $('#wbMain').hidden = false;
+    renderReport();
+    renderHistory();
+    applyWorkbenchChrome();
+  }
+  bootRealWorkbench();
+})();
+</script>
+</body>
+</html>

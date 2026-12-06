@@ -1,0 +1,61 @@
+{
+  "host": "127.0.0.1",
+  "port": 8770,
+  "max_upload_mb": 50,
+  "max_pages": 2000,
+  "max_chars": 2000000,
+  "keep_code_blocks": false,
+  "top_keywords": 30,
+  "top_phrases": 20,
+  "top_entities": 12,
+  "wordcloud_size": 120,
+  "inline_assets": true,
+  "narration": "rule",
+  "llm": {
+    "enabled": false,
+    "base_url": "",
+    "api_key": "",
+    "model": "",
+    "timeout": 180,
+    "max_input_chars": 6000,
+    "subject_resolve": false,
+    "subject_auto": false,
+    "subject_auto_threshold": 0.6,
+    "subject_probe_slots": 24,
+    "subject_batch": 12,
+    "subject_max_slots": 240,
+    "extract_resolve": true,
+    "extract_only_empty": false,
+    "extract_context": true,
+    "extract_batch": 8,
+    "extract_max_chars": 100000,
+    "extract_concurrency": 4,
+    "extract_temperature": 0.0,
+    "presets": [
+      {
+        "id": "deepseek-chat",
+        "label": "deepseek-chat",
+        "base_url": "https://api.deepseek.com",
+        "model": "deepseek-chat"
+      },
+      {
+        "id": "deepseek-reasoner",
+        "label": "deepseek-reasoner",
+        "base_url": "https://api.deepseek.com",
+        "model": "deepseek-reasoner"
+      },
+      {
+        "id": "deepseek-v4-pro",
+        "label": "deepseek-v4-pro",
+        "base_url": "https://api.deepseek.com",
+        "model": "deepseek-v4-pro"
+      },
+      {
+        "id": "deepseek-flash",
+        "label": "deepseek-flash",
+        "base_url": "https://api.deepseek.com",
+        "model": "deepseek-flash"
+      }
+    ]
+  }
+}
